@@ -4,7 +4,7 @@ Steps 1 to 5 are done (backend auth + recipes, React skeleton).
 The work is split **by feature**: each Sarahuilds their features from end to end,
 backend route + React page + tests. That way you both do frontend and backend.
 
-- **Nour aka -garn.felfel-: the Scan feature.** Photo, detection, scan page, history.
+- **Nour aka -garn.felfel- (Person A): the Scan feature.** Photo, detection, scan page, history.
 - **Sarah: Accounts and Recipes.** Login, recipe pages, favorites, profile, diet filter.
 
 The API routes below are the contract between you: agree on them first, then each of you
@@ -16,10 +16,10 @@ can build on the other's routes before they exist, using fake data.
 | -------------------------------------------------------------------- | ------ | ----- |
 | POST /auth/register, POST /auth/login, GET/PUT /users/me             | done   | B     |
 | GET /recipes?ingredients=..., GET /recipes/{id} (diet filter to add) | done   | B     |
-| POST /scans (photo upload) -> scan with items + boxes                | to do  | A     |
-| GET /scans, GET /scans/{id}                                          | to do  | A     |
+| POST /scans (photo upload) -> scan with items + boxes                | to do  | NOUR  |
+| GET /scans, GET /scans/{id}                                          | to do  | NOUR  |
 | GET /favorites, POST /favorites, DELETE /favorites/{recipe_id}       | to do  | B     |
-| /uploads/... (serves the photos)                                     | to do  | A     |
+| /uploads/... (serves the photos)                                     | to do  | NOUR  |
 
 Scan response shape (A can use this as fake data on the Scan page before the backend route works):
 
