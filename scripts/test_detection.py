@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Test YOLO detection on fridge photos."""
+"""Test Claude vision-based food detection on fridge photos."""
 import sys
 from pathlib import Path
-from ultralytics import YOLO
 
 # Add backend to path so we can import app modules
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
+from app.services.detection_service import get_detection_service
 
-def test_yolo(images_dir: str = "data/fridge_photos"):
+
+def test_detection(images_dir: str = "data/fridge_photos"):
     """
-    Test YOLO detection on images in a directory.
+    Test Claude vision-based detection on images in a directory.
 
     Args:
         images_dir: Path to directory containing test images
@@ -27,31 +28,28 @@ def test_yolo(images_dir: str = "data/fridge_photos"):
         return
 
     print(f"Found {len(image_files)} images in {images_dir}")
-    print("Loading YOLOv8 model...")
-    model = YOLO("yolov8m.pt")
+    print("Initializing Claude vision detection service...")
+    service = get_detection_service()
 
     all_detections = {}
 
     for img_path in sorted(image_files):
         print(f"\n--- {img_path.name} ---")
-        results = model(str(img_path), conf=0.4)
+        try:
+            result = service.detect_items(str(img_path))
 
-        for result in results:
-            if len(result.boxes) == 0:
+            if len(result.items) == 0:
                 print("  No items detected")
             else:
-                detections = []
-                for box, cls_id, conf in zip(result.boxes.xyxy, result.boxes.cls, result.boxes.conf):
-                    label = result.names[int(cls_id)]
-                    confidence = float(conf)
-                    detections.append((label, confidence))
-                    print(f"  - {label}: {confidence:.2f}")
+                for item in result.items:
+                    print(f"  - {item.label}: {item.confidence:.2f} (box: {item.box_x}, {item.box_y}, {item.box_width}x{item.box_height})")
 
-                # Track which foods were found across all images
-                for label, conf in detections:
-                    if label not in all_detections:
-                        all_detections[label] = []
-                    all_detections[label].append((img_path.name, conf))
+                    # Track which foods were found across all images
+                    if item.label not in all_detections:
+                        all_detections[item.label] = []
+                    all_detections[item.label].append((img_path.name, item.confidence))
+        except Exception as e:
+            print(f"  Error detecting items: {e}")
 
     # Summary
     print("\n" + "=" * 50)
@@ -67,4 +65,4 @@ def test_yolo(images_dir: str = "data/fridge_photos"):
 
 
 if __name__ == "__main__":
-    test_yolo()
+    test_detection()

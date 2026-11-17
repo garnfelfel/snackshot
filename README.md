@@ -14,8 +14,8 @@ backend/
     core/          settings (.env), database, password hashing + JWT, auth dependency
     models/        database tables: User, Scan, ScanItem, Favorite
     schemas/       Pydantic shapes of the JSON sent and received
-    routers/       API routes: /auth, /users, /recipes
-    services/      logic that talks to other systems (TheMealDB)
+    routers/       API routes: /auth, /users, /recipes, /scans
+    services/      logic that talks to other systems (TheMealDB, Claude vision for food detection)
   tests/           pytest tests (TheMealDB is faked, so they run offline)
 frontend/
   src/
@@ -71,7 +71,7 @@ To call a protected route in /docs, log in, copy the `access_token`, click
 - [x] Step 3: database
 - [x] Step 4: login and JWT
 - [x] Step 5: recipe suggestions (TheMealDB)
-- [ ] Step 6: fridge photo detection (YOLO)
+- [ ] Step 6: fridge photo detection (Claude vision API)
 - [ ] Step 7: React structure and login
 - [ ] Step 8: scan, recipes, favorites, history, profile pages
 - [ ] Step 9: tests and error handling
