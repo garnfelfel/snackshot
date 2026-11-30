@@ -5,6 +5,7 @@ ingredient, merge the results, and rank recipes by how many of the user's
 ingredients they use.
 """
 import asyncio
+import re
 import time
 
 import httpx
@@ -59,7 +60,36 @@ def _ingredients_of(meal: dict) -> list[tuple[str, str]]:
     return result
 
 
-async def find_recipes(ingredients: list[str]) -> list[dict]:
+# Words that mean "not vegetarian". Matched as whole words, so "ham" does not match "hamburger".
+MEAT_WORDS = [
+    "chicken", "beef", "pork", "lamb", "mutton", "veal", "turkey", "duck", "bacon", "ham",
+    "sausage", "salami", "pepperoni", "meat", "fish", "salmon", "tuna", "cod", "anchovy",
+    "anchovies", "prawn", "shrimp", "crab", "lobster", "mussel", "squid", "gelatin",
+]
+
+
+def _mentions(name: str, words: list[str]) -> bool:
+    """True if any word appears in the ingredient name as a whole word (plurals allowed)."""
+    lowered = name.lower()
+    return any(re.search(rf"\b{re.escape(w)}(?:es|s)?\b", lowered) for w in words)
+
+
+def passes_diet(ingredient_names: list[str], diet: dict) -> bool:
+    """Return False if the recipe breaks the user's diet or allergies.
+
+    diet looks like {"vegetarian": true, "allergies": ["peanut"]}.
+    """
+    allergies = [a.strip() for a in diet.get("allergies") or [] if a and a.strip()]
+    vegetarian = bool(diet.get("vegetarian"))
+    for name in ingredient_names:
+        if allergies and _mentions(name, allergies):
+            return False
+        if vegetarian and _mentions(name, MEAT_WORDS):
+            return False
+    return True
+
+
+async def find_recipes(ingredients: list[str], diet: dict | None = None) -> list[dict]:
     wanted = sorted({normalize(i) for i in ingredients if i.strip()})
     if not wanted:
         return []
@@ -84,8 +114,11 @@ async def find_recipes(ingredients: list[str]) -> list[dict]:
         if not meals:
             continue
         meal = meals[0]
+        all_names = [name for name, _measure in _ingredients_of(meal)]
+        if diet and not passes_diet(all_names, diet):
+            continue
         used, missing = [], []
-        for name, _measure in _ingredients_of(meal):
+        for name in all_names:
             # "chicken" in our list matches "Chicken Breast" in the recipe.
             if any(w in normalize(name) for w in wanted):
                 used.append(name)

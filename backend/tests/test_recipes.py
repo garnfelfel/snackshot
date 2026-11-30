@@ -51,6 +51,32 @@ def test_recipes_ranked_by_match(client, auth_headers):
     assert recipes[0]["missing_ingredients"] == ["Onion"]
 
 
+def _set_diet(client, headers, diet):
+    r = client.put("/users/me", headers=headers, json={"diet_preferences": diet})
+    assert r.status_code == 200
+
+
+def test_diet_filter_removes_meat_for_vegetarian(client, auth_headers, monkeypatch):
+    monkeypatch.setitem(FILTER, "egg", {"meals": [{"idMeal": "1"}, {"idMeal": "3"}]})
+    monkeypatch.setitem(LOOKUP, "3", {"idMeal": "3", "strMeal": "Chicken Omelette", "strMealThumb": "img3",
+                                      "strIngredient1": "Egg", "strMeasure1": "2",
+                                      "strIngredient2": "Chicken Breast", "strMeasure2": "100g"})
+    _set_diet(client, auth_headers, {"vegetarian": True})
+    titles = [x["title"] for x in client.get("/recipes?ingredients=egg", headers=auth_headers).json()]
+    assert "Chicken Omelette" not in titles
+    assert "Shakshuka" in titles
+
+
+def test_diet_filter_removes_allergens(client, auth_headers):
+    _set_diet(client, auth_headers, {"allergies": ["tomato"]})
+    titles = [x["title"] for x in client.get("/recipes?ingredients=eggs,tomato", headers=auth_headers).json()]
+    assert titles == ["Omelette"]  # Shakshuka contains tomatoes
+
+
+def test_no_diet_keeps_everything(client, auth_headers):
+    assert len(client.get("/recipes?ingredients=eggs,tomato", headers=auth_headers).json()) == 2
+
+
 def test_recipe_detail(client, auth_headers):
     r = client.get("/recipes/1", headers=auth_headers)
     assert r.json()["ingredients"][0] == {"name": "Eggs", "measure": "4"}
