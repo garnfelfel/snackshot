@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Spinner from '../components/Spinner'
+import { addFavorite, getFavorites, removeFavorite } from '../services/favoriteService'
 import { searchRecipes } from '../services/recipeService'
 
 // Reads ?ingredients=egg,tomato from the URL (the Scan page links here).
@@ -9,8 +10,18 @@ export default function RecipesPage() {
   const ingredientsParam = searchParams.get('ingredients') || ''
   const [input, setInput] = useState(ingredientsParam)
   const [recipes, setRecipes] = useState([])
+  const [favoriteIds, setFavoriteIds] = useState(new Set())
+  const [busyId, setBusyId] = useState(null)
+  const [popId, setPopId] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  // Load the user's favorites once, so each card can show its heart state.
+  useEffect(() => {
+    getFavorites()
+      .then((data) => setFavoriteIds(new Set(data.map((f) => f.recipe_id))))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const list = ingredientsParam
@@ -48,6 +59,29 @@ export default function RecipesPage() {
     setSearchParams({ ingredients: input.trim() })
   }
 
+  // Toggle the heart on a card without opening the recipe.
+  const toggleFavorite = async (recipe) => {
+    setBusyId(recipe.id)
+    try {
+      if (favoriteIds.has(recipe.id)) {
+        await removeFavorite(recipe.id)
+        setFavoriteIds((current) => new Set([...current].filter((id) => id !== recipe.id)))
+      } else {
+        await addFavorite({ recipe_id: recipe.id, recipe_title: recipe.title, recipe_image: recipe.image })
+        setFavoriteIds((current) => new Set([...current, recipe.id]))
+        setPopId(recipe.id)
+      }
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setFavoriteIds((current) => new Set([...current, recipe.id]))
+      } else {
+        setError('Could not update your favorites. Please try again.')
+      }
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   return (
     <main>
       <h1>Recipes</h1>
@@ -68,10 +102,15 @@ export default function RecipesPage() {
       )}
 
       <ul className="card-list">
-        {recipes.map((recipe) => {
+        {recipes.map((recipe, index) => {
           const total = recipe.used_ingredients.length + recipe.missing_ingredients.length
+          const saved = favoriteIds.has(recipe.id)
           return (
-            <li key={recipe.id} className="card">
+            <li
+              key={recipe.id}
+              className="card fade-up"
+              style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}
+            >
               {recipe.image && <img src={recipe.image} alt="" />}
               <h2>
                 <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
@@ -82,6 +121,17 @@ export default function RecipesPage() {
               {recipe.missing_ingredients.length > 0 && (
                 <p>Missing: {recipe.missing_ingredients.join(', ')}</p>
               )}
+              <button
+                type="button"
+                className={`heart-btn ${saved ? 'saved' : ''} ${popId === recipe.id ? 'pop' : ''}`}
+                aria-pressed={saved}
+                aria-label={saved ? `Remove ${recipe.title} from favorites` : `Save ${recipe.title} to favorites`}
+                disabled={busyId === recipe.id}
+                onClick={() => toggleFavorite(recipe)}
+                onAnimationEnd={() => setPopId(null)}
+              >
+                {saved ? '♥ Saved' : '♡ Save'}
+              </button>
             </li>
           )
         })}

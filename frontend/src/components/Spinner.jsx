@@ -9,7 +9,7 @@ export default function Spinner({ label = 'Loading...' }) {
           height: '2rem',
           margin: '0 auto 0.5rem',
           border: '3px solid #ccc',
-          borderTopColor: '#333',
+          borderTopColor: '#7c3aed',
           borderRadius: '50%',
           animation: 'spin 0.8s linear infinite',
         }}

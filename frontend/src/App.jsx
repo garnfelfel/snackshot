@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import FavoritesPage from './pages/FavoritesPage'
@@ -10,6 +11,7 @@ import ProfilePage from './pages/ProfilePage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
 import RegisterPage from './pages/RegisterPage'
+import ScanPage from './pages/ScanPage'
 
 // Private pages are wrapped in ProtectedRoute. Placeholders are replaced as pages are built.
 export default function App() {
@@ -26,7 +28,7 @@ export default function App() {
             path="/scan"
             element={
               <ProtectedRoute>
-                <Placeholder name="Scan" />
+                <ScanPage />
               </ProtectedRoute>
             }
           />
@@ -73,6 +75,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        <Footer />
       </AuthProvider>
     </BrowserRouter>
   )

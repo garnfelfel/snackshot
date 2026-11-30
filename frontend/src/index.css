@@ -1,15 +1,16 @@
 /* Global style for Snackshot. Mobile first: designed at 375px, grows from there. */
 
 :root {
-  --color-primary: #e4572e;      /* tomato orange: buttons, links */
-  --color-primary-dark: #b93f1c;
-  --color-accent: #3c8d5a;       /* herb green: success, "have it" */
-  --color-text: #2b2b2b;
-  --color-muted: #6b6b6b;
-  --color-bg: #fbf8f4;
+  --color-primary: #d62839;      /* red: buttons, links, favorites */
+  --color-primary-dark: #a51d2d;
+  --color-accent: #7c3aed;       /* violet: success, status messages */
+  --color-accent-dark: #5b21b6;
+  --color-text: #2b2433;
+  --color-muted: #6e6679;
+  --color-bg: #faf7fc;
   --color-card: #ffffff;
-  --color-border: #e6e0d8;
-  --color-danger: #c0392b;
+  --color-border: #e7e1ef;
+  --color-danger: #b42318;
   --radius: 12px;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
@@ -123,7 +124,7 @@ input:focus,
 select:focus,
 textarea:focus,
 button:focus-visible {
-  outline: 3px solid rgba(228, 87, 46, 0.35);
+  outline: 3px solid rgba(124, 58, 237, 0.35);
   outline-offset: 2px;
 }
 
@@ -224,6 +225,258 @@ a:hover {
 
 .card:hover {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+main > * {
+  animation: fade-up 0.4s ease both;
+}
+
+.fade-up {
+  animation: fade-up 0.4s ease both;
+}
+
+.card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.heart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-border);
+}
+
+.heart-btn.saved {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+
+.heart-btn.pop {
+  animation: heart-pop 0.35s ease;
+}
+
+.suggestions {
+  list-style: none;
+  padding: 0;
+  margin: -8px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  box-shadow: var(--shadow);
+}
+
+.suggestions button {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-weight: 400;
+}
+
+.suggestions button:hover,
+.suggestions button:focus-visible {
+  background: #f3e8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > *,
+  .fade-up,
+  .heart-btn.pop,
+  .letter,
+  .hero-photos img {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Hero with background photos ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 62vh;
+  padding: 48px 20px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-accent-dark));
+}
+
+.hero-photos {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 1.2s ease, transform 6s ease;
+}
+
+.hero-photos img.active {
+  opacity: 0.45;
+  transform: scale(1);
+}
+
+/* Dark overlay so the white text stays readable over any photo. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(43, 36, 51, 0.35), rgba(43, 36, 51, 0.75));
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+}
+
+.hero-lead {
+  font-size: 1.15rem;
+  margin: 12px 0 24px;
+}
+
+.hero-word {
+  display: inline-block;
+  color: #ffd6dc;
+  font-weight: 700;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hero-actions .button {
+  text-decoration: none;
+}
+
+.hero-actions .button.secondary {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Interactive title ---------- */
+.interactive-title {
+  font-size: clamp(2.4rem, 9vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.interactive-title .letter {
+  display: inline-block;
+  cursor: default;
+  transition: transform 0.2s ease, color 0.2s ease;
+  animation: letter-in 0.6s ease both;
+}
+
+.interactive-title .letter:hover {
+  transform: translateY(-8px) rotate(-6deg);
+  color: #ffd6dc;
+}
+
+.interactive-title .letter:nth-child(odd):hover {
+  transform: translateY(-8px) rotate(6deg);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Camera and scan ---------- */
+.camera-view,
+.scan-preview {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius);
+  background: #000;
+  margin-bottom: 12px;
+}
+
+.scan-preview {
+  object-fit: contain;
+}
+
+/* ---------- Footer with contact form ---------- */
+.site-footer {
+  margin-top: 32px;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+}
+
+.footer-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.footer-inner textarea {
+  font: inherit;
+  resize: vertical;
+}
+
+.footer-small {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-align: center;
 }
 
 /* Tablet and up: a little more room */
