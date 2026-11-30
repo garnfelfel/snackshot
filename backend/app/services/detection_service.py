@@ -129,7 +129,14 @@ class DetectionService:
                     box_width=round(item["box_width"] * scale_x),
                     box_height=round(item["box_height"] * scale_y),
                 ))
-            return DetectionResult(items=items)
+            # Keep one item per food name (the most confident box), so a food
+            # the model reports several times in one photo is listed once
+            best_by_label = {}
+            for item in items:
+                key = item.label.strip().lower()
+                if key not in best_by_label or item.confidence > best_by_label[key].confidence:
+                    best_by_label[key] = item
+            return DetectionResult(items=list(best_by_label.values()))
         except json.JSONDecodeError as e:
             raise ValueError(f"Failed to parse detection response: {e}\nResponse: {response_text}")
 
