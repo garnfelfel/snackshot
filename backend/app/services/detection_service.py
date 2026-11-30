@@ -1,10 +1,15 @@
 """Food detection service using Claude's vision API."""
+import io
 import json
 import base64
-from pathlib import Path
 from typing import Optional
 import anthropic
+from PIL import Image, ImageOps
 from pydantic import BaseModel
+
+# Images are resized so the longest side is at most this many pixels.
+# Keeps requests well under the API's 10 MB image limit.
+MAX_IMAGE_SIDE = 1600
 
 
 class DetectedItem(BaseModel):
@@ -52,10 +57,8 @@ class DetectionService:
         if self._client is None:
             raise RuntimeError("Client not initialized")
 
-        # Read and encode the image
-        image_data = self._encode_image(image_path)
-        file_ext = Path(image_path).suffix.lower()
-        media_type = self._get_media_type(file_ext)
+        # Resize and encode the image as JPEG
+        image_data, media_type, scale_x, scale_y = self._prepare_image(image_path)
 
         # Call Claude with vision
         message = self._client.messages.create(
@@ -115,44 +118,45 @@ class DetectionService:
 
         try:
             result_dict = json.loads(response_text)
-            items = [DetectedItem(**item) for item in result_dict.get("items", [])]
+            items = []
+            for item in result_dict.get("items", []):
+                # Map boxes from the resized image back to the original image
+                items.append(DetectedItem(
+                    label=item["label"],
+                    confidence=item["confidence"],
+                    box_x=round(item["box_x"] * scale_x),
+                    box_y=round(item["box_y"] * scale_y),
+                    box_width=round(item["box_width"] * scale_x),
+                    box_height=round(item["box_height"] * scale_y),
+                ))
             return DetectionResult(items=items)
         except json.JSONDecodeError as e:
             raise ValueError(f"Failed to parse detection response: {e}\nResponse: {response_text}")
 
     @staticmethod
-    def _encode_image(image_path: str) -> str:
+    def _prepare_image(image_path: str) -> tuple[str, str, float, float]:
         """
-        Encode image file to base64.
+        Resize an image to fit the API limit and encode it as base64 JPEG.
 
         Args:
             image_path: Path to the image file
 
         Returns:
-            Base64 encoded image data
+            Tuple of (base64 data, media type, x scale, y scale), where the scales
+            convert coordinates in the resized image back to the original image.
         """
-        with open(image_path, "rb") as f:
-            return base64.standard_b64encode(f.read()).decode("utf-8")
+        with Image.open(image_path) as img:
+            # Apply EXIF rotation so phone photos are upright
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            orig_w, orig_h = img.size
+            img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+            new_w, new_h = img.size
 
-    @staticmethod
-    def _get_media_type(file_ext: str) -> str:
-        """
-        Get the media type for an image file extension.
+            buffer = io.BytesIO()
+            img.save(buffer, format="JPEG", quality=85)
 
-        Args:
-            file_ext: File extension (e.g., ".jpg")
-
-        Returns:
-            Media type (e.g., "image/jpeg")
-        """
-        media_types = {
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".png": "image/png",
-            ".gif": "image/gif",
-            ".webp": "image/webp",
-        }
-        return media_types.get(file_ext.lower(), "image/jpeg")
+        data = base64.standard_b64encode(buffer.getvalue()).decode("utf-8")
+        return data, "image/jpeg", orig_w / new_w, orig_h / new_h
 
 
 def get_detection_service() -> DetectionService:
