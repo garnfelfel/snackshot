@@ -187,6 +187,45 @@ fieldset {
   margin: 0;
 }
 
+/* ---------- Interactive bits ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 16px;
+}
+
+.chips button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.chips button:disabled {
+  opacity: 0.5;
+}
+
+a,
+button,
+.button {
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.97);
+}
+
+nav a:hover,
+a:hover {
+  text-decoration: underline;
+}
+
+.card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
 /* Tablet and up: a little more room */
 @media (min-width: 600px) {
   nav {

@@ -11,7 +11,8 @@ export default function ProtectedRoute({ children }) {
     return <Spinner />
   }
   if (!token) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    // Keep the search string too, so ?ingredients=... survives the login.
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
   return children
 }

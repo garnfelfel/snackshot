@@ -21,7 +21,11 @@ client.interceptors.response.use(
     const hadToken = Boolean(localStorage.getItem('token'))
     if (error.response?.status === 401 && hadToken) {
       localStorage.removeItem('token')
-      window.location.assign('/login?expired=1')
+      // Public pages stay public: just reload them logged out.
+      // Private pages go to login with a "session expired" message.
+      const publicPages = ['/', '/login', '/register']
+      const here = window.location.pathname
+      window.location.assign(publicPages.includes(here) ? here : '/login?expired=1')
     }
     return Promise.reject(error)
   },
