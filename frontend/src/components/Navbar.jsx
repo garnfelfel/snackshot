@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
 
 export default function Navbar() {
   const { token, user, logout } = useAuth()
@@ -12,7 +13,9 @@ export default function Navbar() {
 
   return (
     <nav>
-      <Link to="/">Snackshot</Link>
+      <Link to="/">
+        <Logo />
+      </Link>
       {token ? (
         <>
           <NavLink to="/scan">Scan</NavLink>
