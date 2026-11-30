@@ -11,6 +11,32 @@ from pydantic import BaseModel
 # Keeps requests well under the API's 10 MB image limit.
 MAX_IMAGE_SIDE = 1600
 
+# Maps alternative food names returned by the model to one canonical name.
+# Keys and values are lowercase. Extend this table when the model returns
+# a new variant of a food that should be treated as the same ingredient.
+FOOD_SYNONYMS = {
+    "red bell pepper": "bell pepper",
+    "yellow bell pepper": "bell pepper",
+    "green bell pepper": "bell pepper",
+    "red pepper": "bell pepper",
+    "cherry tomatoes": "cherry tomato",
+    "red cherry tomato": "cherry tomato",
+    "red cherry tomatoes": "cherry tomato",
+    "tomatoes": "tomato",
+    "salmon fillet": "salmon",
+    "chicken breast": "chicken",
+    "carrots": "carrot",
+    "mushrooms": "mushroom",
+    "onions": "onion",
+    "beets": "beet",
+}
+
+
+def canonical_food_name(label: str) -> str:
+    """Return the canonical lowercase name for a food label."""
+    key = (label or "").strip().lower()
+    return FOOD_SYNONYMS.get(key, key)
+
 
 class DetectedItem(BaseModel):
     """A detected food item."""
@@ -63,7 +89,7 @@ class DetectionService:
         # Call Claude with vision
         message = self._client.messages.create(
             model="claude-haiku-5-5",
-            max_tokens=1024,
+            max_tokens=4096,
             messages=[
                 {
                     "role": "user",
@@ -107,7 +133,11 @@ class DetectionService:
         )
 
         # Parse the response
-        response_text = message.content[0].text.strip()
+        # The model may return thinking blocks before the answer; use the text block
+        text_blocks = [block.text for block in message.content if block.type == "text"]
+        if not text_blocks:
+            raise ValueError("Detection response contained no text")
+        response_text = text_blocks[0].strip()
 
         # Extract JSON if wrapped in markdown code blocks
         if response_text.startswith("```"):
@@ -133,9 +163,11 @@ class DetectionService:
             # the model reports several times in one photo is listed once
             best_by_label = {}
             for item in items:
-                key = item.label.strip().lower()
-                if key not in best_by_label or item.confidence > best_by_label[key].confidence:
-                    best_by_label[key] = item
+                name = canonical_food_name(item.label)
+                if not name:
+                    continue  # skip entries the model returned without a name
+                if name not in best_by_label or item.confidence > best_by_label[name].confidence:
+                    best_by_label[name] = item.model_copy(update={"label": name})
             return DetectionResult(items=list(best_by_label.values()))
         except json.JSONDecodeError as e:
             raise ValueError(f"Failed to parse detection response: {e}\nResponse: {response_text}")
