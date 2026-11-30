@@ -71,7 +71,8 @@ MEAT_WORDS = [
 def _mentions(name: str, words: list[str]) -> bool:
     """True if any word appears in the ingredient name as a whole word (plurals allowed)."""
     lowered = name.lower()
-    return any(re.search(rf"\b{re.escape(w)}(?:es|s)?\b", lowered) for w in words)
+    # Lookarounds instead of \b, so words ending in punctuation like "(toasted)" also match.
+    return any(re.search(rf"(?<!\w){re.escape(w)}(?:es|s)?(?!\w)", lowered) for w in words)
 
 
 def passes_diet(ingredient_names: list[str], diet: dict) -> bool:
