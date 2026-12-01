@@ -18,9 +18,9 @@ const HERO_WORDS = ['Delicious', 'Fresh', 'Easy']
 const HERO_CATEGORY = 'Dessert' // public TheMealDB category used for the background photos
 
 const STEPS = [
-  { title: 'Snap', text: 'Take a photo of your fridge. The app spots the food for you.' },
-  { title: 'Check', text: 'Review the items it found and add or remove any you need.' },
-  { title: 'Cook', text: 'Pick a recipe that uses what you have, and start cooking.' },
+  { emoji: '📸', title: 'Snap', text: 'Take a photo of your fridge. The app spots the food for you.' },
+  { emoji: '🔍', title: 'Check', text: 'Review the items it found and add or remove any you need.' },
+  { emoji: '🍳', title: 'Cook', text: 'Pick a recipe that uses what you have, and start cooking.' },
 ]
 
 export default function Home() {
@@ -28,7 +28,6 @@ export default function Home() {
   const [apiStatus, setApiStatus] = useState('checking...')
   const [ingredients, setIngredients] = useState([])
   const [draft, setDraft] = useState('')
-  const [openStep, setOpenStep] = useState(null)
   const [photos, setPhotos] = useState([])
   const [photoIndex, setPhotoIndex] = useState(0)
   const [wordIndex, setWordIndex] = useState(0)
@@ -118,6 +117,7 @@ export default function Home() {
         </div>
         <div className="hero-content">
           <InteractiveTitle text="Snackshot" />
+          <p className="hero-tagline">Snap your fridge, find your dinner.</p>
           <p className="hero-lead">
             Find{' '}
             <span key={wordIndex} className="hero-word fade-up">
@@ -203,24 +203,18 @@ export default function Home() {
 
         <section aria-labelledby="steps-title">
           <h2 id="steps-title">How it works</h2>
-          <div className="chips">
+          <ol className="journey">
             {STEPS.map((step, index) => (
-              <button
-                key={step.title}
-                type="button"
-                className="secondary"
-                aria-expanded={openStep === index}
-                onClick={() => setOpenStep(openStep === index ? null : index)}
-              >
-                {index + 1}. {step.title}
-              </button>
+              <li key={step.title} className="journey-step fade-up" style={{ animationDelay: `${index * 120}ms` }}>
+                <span className="journey-number">{index + 1}</span>
+                <span className="journey-emoji" aria-hidden="true">
+                  {step.emoji}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
             ))}
-          </div>
-          {openStep !== null && (
-            <p key={openStep} role="status" className="fade-up">
-              {STEPS[openStep].text}
-            </p>
-          )}
+          </ol>
         </section>
 
         <p style={{ fontSize: '0.9rem', color: 'var(--color-muted)' }}>Backend: {apiStatus}</p>

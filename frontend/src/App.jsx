@@ -12,12 +12,14 @@ import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
 import RegisterPage from './pages/RegisterPage'
 import ScanPage from './pages/ScanPage'
+import FoodField from './components/FoodField'
 
 // Private pages are wrapped in ProtectedRoute. Placeholders are replaced as pages are built.
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <FoodField />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
