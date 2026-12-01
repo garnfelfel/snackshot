@@ -4,6 +4,7 @@ import Spinner from '../components/Spinner'
 import { photoUrl } from '../services/scanService'
 import { getInbox, markShareSeen } from '../services/socialService'
 import '../styles/community.css'
+import '../styles/social.css'
 
 // The backend sends times without a timezone (they are UTC), so add "Z" before showing them.
 function formatDate(value) {

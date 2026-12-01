@@ -364,3 +364,118 @@
   background: #fff !important;
   color: var(--color-primary-dark) !important;
 }
+
+/* ---------- Inbox cards ---------- */
+.inbox-list {
+  gap: 14px;
+}
+
+.inbox-item {
+  overflow: hidden;
+  border-radius: 24px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inbox-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(43, 36, 51, 0.14);
+}
+
+.inbox-link {
+  gap: 16px;
+  padding: 14px;
+}
+
+.inbox-thumb {
+  width: 92px;
+  height: 92px;
+  border-radius: 18px;
+}
+
+.inbox-link strong {
+  display: block;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-size: 1.2rem;
+}
+
+.inbox-item .new-badge {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
+}
+
+/* ---------- Recipe page ---------- */
+.recipe-hero-image {
+  max-width: none;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 28px;
+  box-shadow: 0 16px 34px rgba(43, 36, 51, 0.16);
+  margin: 4px 0 16px;
+}
+
+.recipe-lead {
+  font-size: 1.1rem;
+  color: var(--color-muted);
+  margin: 0 0 18px;
+}
+
+.ingredient-check {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ingredient-check li {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fde1b5;
+}
+
+.ingredient-check li strong {
+  color: var(--color-text);
+}
+
+.community-panel p[style*="pre-line"] {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---------- Posting form ---------- */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: 0 -4px 16px rgba(43, 36, 51, 0.08);
+}
+
+.save-bar button {
+  margin: 0;
+}
+
+.new-recipe .community-panel {
+  border-radius: 24px;
+}
+
+.new-recipe .community-panel h2 {
+  font-size: 1.2rem;
+}
+
+.new-recipe .ingredient-row button.secondary {
+  border-radius: 50%;
+  width: 40px;
+  padding: 0;
+}

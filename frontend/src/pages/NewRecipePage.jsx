@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createUserRecipe, uploadRecipeImage } from '../services/socialService'
 import '../styles/community.css'
+import '../styles/social.css'
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png']

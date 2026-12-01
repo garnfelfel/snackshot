@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { photoUrl } from '../services/scanService'
 import { deleteUserRecipe, getUserRecipe } from '../services/socialService'
 import '../styles/community.css'
+import '../styles/social.css'
 
 export default function UserRecipePage() {
   const { id } = useParams()
