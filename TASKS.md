@@ -10,16 +10,43 @@ backend route + React page + tests. That way you both do frontend and backend.
 The API routes below are the contract between you: agree on them first, then each of you
 can build on the other's routes before they exist, using fake data.
 
+## Status (updated 2026-12-01)
+
+Nour, Scan feature:
+- [x] 1. Detection service (Claude vision, `claude-haiku-5-5`): resizing, duplicate removal, synonym table
+- [ ] 2. Detection accuracy: the script works, but it has only been run on 2 photos. Needs 10 to 20 real photos in `data/fridge_photos/`
+- [x] 3. Scans API: POST/GET /scans, GET /scans/{id}, /uploads
+- [x] 4. Tests: non-image rejected, other user's scan returns 404, size limit, detection failure (56 backend tests pass)
+- [x] 5. Bonus: diet and allergy filter. Excluded foods are shown with a dashed box, and the filter applies to past scans too
+- [x] 6. `services/scanService.js`
+- [x] 7. ScanPage: photo capture (`CameraCapture.jsx` is the PhotoUpload), DetectionViewer, IngredientList, Find recipes
+- [x] 8. HistoryPage: thumbnail, date, items; clicking a scan reloads it in ScanPage
+- [x] 9. Home page: Snap, Check, Cook cards and "Start snapping"
+- [x] Extra: "Show other recipes" button on the recipes page (touches Sarah's files)
+- [x] Extra: site-wide visual theme (`styles/universe.css`, `styles/scan.css`)
+
+Sarah, Accounts and Recipes (checked against the code, not re-tested by Nour):
+- [x] Auth, protected routes, navbar
+- [x] Favorites API and diet filter for recipes
+- [x] Recipe list and detail pages, favorites and profile pages
+- [ ] Loading and error states: check each page at 375px and offline
+
+Together:
+- [ ] Integration: the API flow works (photo, items, recipes, favorite) when tested with curl. The full flow in a browser is not done yet
+- [ ] Step 9 testing: needs the 10 to 20 photos from item 2 above
+- [~] README: status line updated. Screenshots and demo script not done
+- [ ] Code review: `feat/scans-api` and `feat/recipe-refresh` are pushed, not yet reviewed or merged
+
 ## API contract (agree on this on day 1)
 
 | Route                                                                | Status | Owner |
 | -------------------------------------------------------------------- | ------ | ----- |
 | POST /auth/register, POST /auth/login, GET/PUT /users/me             | done   | B     |
 | GET /recipes?ingredients=..., GET /recipes/{id} (diet filter to add) | done   | B     |
-| POST /scans (photo upload) -> scan with items + boxes                | to do  | NOUR  |
-| GET /scans, GET /scans/{id}                                          | to do  | NOUR  |
-| GET /favorites, POST /favorites, DELETE /favorites/{recipe_id}       | to do  | B     |
-| /uploads/... (serves the photos)                                     | to do  | NOUR  |
+| POST /scans (photo upload) -> scan with items + boxes                | done   | NOUR  |
+| GET /scans, GET /scans/{id}                                          | done   | NOUR  |
+| GET /favorites, POST /favorites, DELETE /favorites/{recipe_id}       | done   | B     |
+| /uploads/... (serves the photos)                                     | done   | NOUR  |
 
 Scan response shape (A can use this as fake data on the Scan page before the backend route works):
 
