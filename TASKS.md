@@ -58,14 +58,14 @@ A few files are used by both of you. Each has one owner, so you don't edit them 
 
 Backend
 
-1. Test YOLO alone: `pip install ultralytics`, `scripts/test_detection.py` on 10 fridge photos,
-   note which foods it finds and misses.
-2. Detection service: load the model once at startup, keep food classes only,
-   confidence >= 0.4, map labels to ingredient names, merge duplicates.
+1. Detection service: Use Claude's vision API to detect any food items in images
+   (no predefined list needed). Create `app/services/detection_service.py` with DetectionService,
+   handle image encoding, return items with confidence and bounding boxes.
+2. Test detection: `scripts/test_detection.py` on sample fridge photos, verify food detection accuracy.
 3. Scans API: POST /scans (jpg/png, under 10 MB, saved in uploads/), GET /scans, GET /scans/{id}
    (404 if it belongs to someone else), serve /uploads.
 4. Tests: upload rejects non-images, another user's scan returns 404.
-5. Bonus: try a food-specific model from Roboflow and compare.
+5. Bonus: add diet filter integration (filter detected items by user's allergies/preferences).
 
 Frontend 6. `services/scanService.js`: one function per scan route. 7. ScanPage: PhotoUpload (opens the phone camera), DetectionViewer (boxes drawn on the photo),
 IngredientList (remove/add chips), "Find recipes" button that goes to /recipes?ingredients=... 8. HistoryPage: past scans with thumbnail, date and items; clicking one reloads its ingredients. 9. Home page: "Snap your fridge, find your dinner", Snap -> Check -> Cook, "Start snapping" button.

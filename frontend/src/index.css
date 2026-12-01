@@ -1,10 +1,491 @@
+/* Global style for Snackshot. Mobile first: designed at 375px, grows from there. */
+
+:root {
+  --color-primary: #d62839;      /* red: buttons, links, favorites */
+  --color-primary-dark: #a51d2d;
+  --color-accent: #7c3aed;       /* violet: success, status messages */
+  --color-accent-dark: #5b21b6;
+  --color-text: #2b2433;
+  --color-muted: #6e6679;
+  --color-bg: #faf7fc;
+  --color-card: #ffffff;
+  --color-border: #e7e1ef;
+  --color-danger: #b42318;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0.5em 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+a {
+  color: var(--color-primary-dark);
 }
 
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 24px 16px 48px;
+}
+
+/* ---------- Navbar ---------- */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+}
+
+nav a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+nav a.active {
+  color: var(--color-primary-dark);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+nav a:first-child {
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-right: auto;
+}
+
+/* ---------- Buttons and forms ---------- */
+button,
+.button {
+  display: inline-block;
+  min-height: 44px; /* easy to tap on a phone */
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.35);
+  outline-offset: 2px;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+}
+
+input[type='checkbox'] {
+  display: inline-block;
+  width: auto;
+  min-height: auto;
+  margin: 0 8px 0 0;
+}
+
+fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin: 0 0 16px;
+  padding: 12px 16px;
+}
+
+/* Error and success messages */
+[role='alert'] {
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+[role='status'] {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  float: right;
+  margin-left: 12px;
+  border-radius: 8px;
+}
+
+.card h2 {
+  font-size: 1.1rem;
+}
+
+.card-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ---------- Interactive bits ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 16px;
+}
+
+.chips button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.chips button:disabled {
+  opacity: 0.5;
+}
+
+a,
+button,
+.button {
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.97);
+}
+
+nav a:hover,
+a:hover {
+  text-decoration: underline;
+}
+
+.card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Motion ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+main > * {
+  animation: fade-up 0.4s ease both;
+}
+
+.fade-up {
+  animation: fade-up 0.4s ease both;
+}
+
+.card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.heart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-border);
+}
+
+.heart-btn.saved {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+
+.heart-btn.pop {
+  animation: heart-pop 0.35s ease;
+}
+
+.suggestions {
+  list-style: none;
+  padding: 0;
+  margin: -8px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  box-shadow: var(--shadow);
+}
+
+.suggestions button {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-weight: 400;
+}
+
+.suggestions button:hover,
+.suggestions button:focus-visible {
+  background: #f3e8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > *,
+  .fade-up,
+  .heart-btn.pop,
+  .letter,
+  .hero-photos img {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Hero with background photos ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 62vh;
+  padding: 48px 20px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-accent-dark));
+}
+
+.hero-photos {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 1.2s ease, transform 6s ease;
+}
+
+.hero-photos img.active {
+  opacity: 0.45;
+  transform: scale(1);
+}
+
+/* Dark overlay so the white text stays readable over any photo. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(43, 36, 51, 0.35), rgba(43, 36, 51, 0.75));
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+}
+
+.hero-lead {
+  font-size: 1.15rem;
+  margin: 12px 0 24px;
+}
+
+.hero-word {
+  display: inline-block;
+  color: #ffd6dc;
+  font-weight: 700;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hero-actions .button {
+  text-decoration: none;
+}
+
+.hero-actions .button.secondary {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Interactive title ---------- */
+.interactive-title {
+  font-size: clamp(2.4rem, 9vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.interactive-title .letter {
+  display: inline-block;
+  cursor: default;
+  transition: transform 0.2s ease, color 0.2s ease;
+  animation: letter-in 0.6s ease both;
+}
+
+.interactive-title .letter:hover {
+  transform: translateY(-8px) rotate(-6deg);
+  color: #ffd6dc;
+}
+
+.interactive-title .letter:nth-child(odd):hover {
+  transform: translateY(-8px) rotate(6deg);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Camera and scan ---------- */
+.camera-view,
+.scan-preview {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius);
+  background: #000;
+  margin-bottom: 12px;
+}
+
+.scan-preview {
+  object-fit: contain;
+}
+
+/* ---------- Footer with contact form ---------- */
+.site-footer {
+  margin-top: 32px;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+}
+
+.footer-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.footer-inner textarea {
+  font: inherit;
+  resize: vertical;
+}
+
+.footer-small {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* Tablet and up: a little more room */
+@media (min-width: 600px) {
+  nav {
+    padding: 14px 24px;
+  }
+
+  main {
+    padding: 32px 24px 64px;
+  }
 }
