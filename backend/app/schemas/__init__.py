@@ -104,3 +104,27 @@ class RecipeDetail(BaseModel):
     ingredients: list[RecipeIngredient]
     instructions: str
     source_url: str | None
+
+
+# ---------- Scans ----------
+class ScanItemRead(BaseModel):
+    """One food found in a scan, with its box on the photo (pixels)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    label: str
+    confidence: float
+    box_x: int
+    box_y: int
+    box_width: int
+    box_height: int
+
+
+class ScanRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    image_path: str
+    created_at: datetime
+    items: list[ScanItemRead]

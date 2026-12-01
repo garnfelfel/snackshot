@@ -81,6 +81,6 @@ so it can miss less obvious ingredients.
 - [x] Step 5: recipe suggestions (TheMealDB)
 - [ ] Step 6: fridge photo detection (Claude vision API)
 - [x] Step 7: React structure and login (register, login, protected pages, navbar, global style)
-- [ ] Step 8: scan, recipes, favorites, history, profile pages (recipes, recipe detail, favorites and profile are done; scan and history wait for the scans API)
+- [x] Step 8: scan, recipes, favorites, history, profile pages (all done; scan and history use the scans API)
 - [ ] Step 9: tests and error handling
 - [ ] Step 10: design, mobile, presentation

@@ -1,13 +1,19 @@
 """Snackshot API entry point. Run with: uvicorn app.main:app --reload"""
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers the tables on Base)
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import auth, favorites, recipes, users
+from app.routers import auth, favorites, recipes, scans, users
+
+# StaticFiles needs the folder to exist when the app starts.
+Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
 
 
 @asynccontextmanager
@@ -32,6 +38,10 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(recipes.router)
 app.include_router(favorites.router)
+app.include_router(scans.router)
+
+# Serve the uploaded fridge photos, e.g. /uploads/<name>.jpg
+app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 
 @app.get("/health", tags=["health"])

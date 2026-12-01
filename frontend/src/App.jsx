@@ -6,7 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import FavoritesPage from './pages/FavoritesPage'
 import Home from './pages/Home'
 import LoginPage from './pages/LoginPage'
-import Placeholder from './pages/Placeholder'
+import HistoryPage from './pages/HistoryPage'
 import ProfilePage from './pages/ProfilePage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
@@ -36,7 +36,7 @@ export default function App() {
             path="/history"
             element={
               <ProtectedRoute>
-                <Placeholder name="History" />
+                <HistoryPage />
               </ProtectedRoute>
             }
           />

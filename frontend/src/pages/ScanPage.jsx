@@ -1,14 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import CameraCapture from '../components/CameraCapture'
+import DetectionViewer from '../components/DetectionViewer'
+import IngredientList from '../components/IngredientList'
 import Spinner from '../components/Spinner'
-import { uploadScan } from '../services/scanService'
+import { photoUrl, uploadScan } from '../services/scanService'
+
+const labelsOf = (scan) => scan.items.map((item) => item.label)
 
 export default function ScanPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  // Opening a past scan from the History page passes it in as location state.
+  const fromHistory = location.state?.scan ?? null
+
   const [photo, setPhoto] = useState(null)
   const [uploading, setUploading] = useState(false)
-  const [result, setResult] = useState(null)
+  const [scan, setScan] = useState(fromHistory)
+  const [ingredients, setIngredients] = useState(fromHistory ? labelsOf(fromHistory) : [])
   const [error, setError] = useState('')
 
   // A preview URL for the chosen photo, released when it changes or the page closes.
@@ -19,50 +28,51 @@ export default function ScanPage() {
     }
   }, [previewUrl])
 
-  const retake = () => {
+  const startOver = () => {
     setPhoto(null)
-    setResult(null)
+    setScan(null)
+    setIngredients([])
     setError('')
   }
 
   const analyze = async () => {
     setUploading(true)
     setError('')
-    setResult(null)
     try {
-      setResult(await uploadScan(photo))
+      const result = await uploadScan(photo)
+      setScan(result)
+      setIngredients(labelsOf(result))
     } catch (err) {
-      if (err.response?.status === 404) {
-        setError('The scan service is not ready yet. The photo was not saved.')
-      } else {
-        setError(err.response?.data?.detail || 'Upload failed. Please try again.')
-      }
+      setError(err.response?.data?.detail || 'Upload failed. Please try again.')
     } finally {
       setUploading(false)
     }
   }
 
   const findRecipes = () => {
-    const labels = (result?.items || []).map((item) => item.label)
-    if (labels.length === 0) return
-    navigate(`/recipes?ingredients=${encodeURIComponent(labels.join(','))}`)
+    if (ingredients.length === 0) return
+    navigate(`/recipes?ingredients=${encodeURIComponent(ingredients.join(','))}`)
   }
 
   return (
     <main>
       <h1>Scan your fridge</h1>
-      <p>Open the camera, take a photo of your fridge, then analyze it.</p>
 
-      {!photo && <CameraCapture onPhoto={setPhoto} />}
+      {!photo && !scan && (
+        <>
+          <p>Open the camera, take a photo of your fridge, then analyze it.</p>
+          <CameraCapture onPhoto={setPhoto} />
+        </>
+      )}
 
-      {photo && (
+      {photo && !scan && (
         <section className="card fade-up">
           <img src={previewUrl} alt="Your fridge photo" className="scan-preview" />
           <div className="chips">
             <button type="button" onClick={analyze} disabled={uploading}>
               {uploading ? 'Analyzing...' : 'Analyze photo'}
             </button>
-            <button type="button" className="secondary" onClick={retake} disabled={uploading}>
+            <button type="button" className="secondary" onClick={startOver} disabled={uploading}>
               Retake
             </button>
           </div>
@@ -72,25 +82,25 @@ export default function ScanPage() {
 
       {error && <p role="alert">{error}</p>}
 
-      {result && (
+      {scan && (
         <section className="card fade-up" aria-label="Scan result">
-          <h2>Scan #{result.id}</h2>
-          {result.items?.length > 0 ? (
-            <>
-              <ul>
-                {result.items.map((item) => (
-                  <li key={item.id}>
-                    {item.label} ({Math.round(item.confidence * 100)}%)
-                  </li>
-                ))}
-              </ul>
-              <button type="button" onClick={findRecipes}>
-                Find recipes
-              </button>
-            </>
-          ) : (
-            <p>No food found in this photo. Try another angle or better light.</p>
+          <h2>Scan #{scan.id}</h2>
+          <DetectionViewer src={photoUrl(scan.image_path)} items={scan.items} />
+          {scan.items.length === 0 && (
+            <p>No food found in this photo. You can still add ingredients by hand.</p>
           )}
+
+          <h3>Ingredients</h3>
+          <IngredientList ingredients={ingredients} onChange={setIngredients} />
+
+          <div className="chips">
+            <button type="button" onClick={findRecipes} disabled={ingredients.length === 0}>
+              Find recipes
+            </button>
+            <button type="button" className="secondary" onClick={startOver}>
+              New scan
+            </button>
+          </div>
         </section>
       )}
     </main>
