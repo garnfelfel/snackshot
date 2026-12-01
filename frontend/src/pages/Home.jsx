@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import InteractiveTitle from '../components/InteractiveTitle'
+import { searchIngredients } from '../services/ingredientSearch'
 
 const SUGGESTIONS = ['egg', 'tomato', 'cheese', 'onion', 'chicken', 'rice']
 // Words offered while typing. Not exhaustive: the user can always type anything.
@@ -29,6 +30,8 @@ export default function Home() {
   const [photos, setPhotos] = useState([])
   const [photoIndex, setPhotoIndex] = useState(0)
   const [wordIndex, setWordIndex] = useState(0)
+  // Which suggestion the arrow keys have highlighted (-1 = none, Enter adds what was typed).
+  const [highlight, setHighlight] = useState(-1)
 
   // Background photos: public recipe photos from TheMealDB. No login needed.
   useEffect(() => {
@@ -64,15 +67,13 @@ export default function Home() {
   // Matching suggestions while typing, skipping what is already in the list.
   const typed = draft.trim().toLowerCase()
   const matches = typed
-    ? KNOWN_INGREDIENTS.filter((name) => name.startsWith(typed) && !ingredients.includes(name)).slice(
-        0,
-        MAX_SUGGESTIONS,
-      )
+    ? searchIngredients(typed, KNOWN_INGREDIENTS, { exclude: ingredients, limit: MAX_SUGGESTIONS })
     : []
 
   const addIngredient = (raw) => {
     const name = raw.trim().toLowerCase()
     setDraft('')
+    setHighlight(-1)
     if (!name) return
     setIngredients((current) =>
       current.includes(name) || current.length >= MAX_INGREDIENTS ? current : [...current, name],
@@ -84,9 +85,18 @@ export default function Home() {
   }
 
   const handleKeyDown = (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'ArrowDown' && matches.length > 0) {
       event.preventDefault()
-      addIngredient(draft)
+      setHighlight((i) => (i + 1) % matches.length)
+    } else if (event.key === 'ArrowUp' && matches.length > 0) {
+      event.preventDefault()
+      setHighlight((i) => (i <= 0 ? matches.length - 1 : i - 1))
+    } else if (event.key === 'Escape') {
+      setHighlight(-1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      // Only a suggestion the user highlighted is chosen; otherwise add exactly what was typed.
+      addIngredient(highlight >= 0 && matches[highlight] ? matches[highlight] : draft)
     }
   }
 
@@ -133,18 +143,28 @@ export default function Home() {
             Ingredient
             <input
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                setHighlight(-1)
+              }}
               onKeyDown={handleKeyDown}
-              placeholder="Start typing, e.g. tom..."
+              placeholder="Start typing, e.g. cuc..."
               autoComplete="off"
+              aria-autocomplete="list"
             />
           </label>
 
           {matches.length > 0 && (
             <ul className="suggestions" aria-label="Suggestions">
-              {matches.map((name) => (
+              {matches.map((name, index) => (
                 <li key={name}>
-                  <button type="button" onClick={() => addIngredient(name)}>
+                  <button
+                    type="button"
+                    className={index === highlight ? 'active' : undefined}
+                    aria-current={index === highlight ? 'true' : undefined}
+                    onMouseEnter={() => setHighlight(index)}
+                    onClick={() => addIngredient(name)}
+                  >
                     {name}
                   </button>
                 </li>

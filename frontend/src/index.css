@@ -310,7 +310,8 @@ main > * {
 }
 
 .suggestions button:hover,
-.suggestions button:focus-visible {
+.suggestions button:focus-visible,
+.suggestions button.active {
   background: #f3e8ff;
 }
 
