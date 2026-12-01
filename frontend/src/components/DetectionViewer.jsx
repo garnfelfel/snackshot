@@ -24,7 +24,8 @@ export default function DetectionViewer({ src, items }) {
               top: `${(item.box_y / size.h) * 100}%`,
               width: `${(item.box_width / size.w) * 100}%`,
               height: `${(item.box_height / size.h) * 100}%`,
-              border: '2px solid #7c3aed',
+              // Excluded foods (diet or allergies) get a grey dashed box, so they stay visible but clearly different.
+              border: item.excluded ? '2px dashed #6b7280' : '2px solid #7c3aed',
               borderRadius: '4px',
               pointerEvents: 'none',
             }}
@@ -35,7 +36,7 @@ export default function DetectionViewer({ src, items }) {
                 top: 0,
                 left: 0,
                 transform: 'translateY(-100%)',
-                background: '#7c3aed',
+                background: item.excluded ? '#6b7280' : '#7c3aed',
                 color: '#fff',
                 fontSize: '0.75rem',
                 padding: '0 4px',
@@ -43,7 +44,7 @@ export default function DetectionViewer({ src, items }) {
                 whiteSpace: 'nowrap',
               }}
             >
-              {item.label}
+              {item.excluded ? `${item.label} (excluded)` : item.label}
             </span>
           </div>
         ))}

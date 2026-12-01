@@ -57,9 +57,9 @@ export default function HistoryPage() {
                 <span>
                   <strong>{formatDate(scan.created_at)}</strong>
                   <br />
-                  {scan.items.length > 0
-                    ? scan.items.map((item) => item.label).join(', ')
-                    : 'No food found'}
+                  {scan.items.filter((item) => !item.excluded).length > 0
+                    ? scan.items.filter((item) => !item.excluded).map((item) => item.label).join(', ')
+                    : 'No food to use'}
                 </span>
               </button>
             </li>

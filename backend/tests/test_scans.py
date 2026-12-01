@@ -100,15 +100,29 @@ def test_vegetarian_user_does_not_get_meat_items(client, auth_headers, upload_di
 
     response = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
     assert response.status_code == 201
-    assert [item["label"] for item in response.json()["items"]] == ["apple"]
+    items = {item["label"]: item["excluded"] for item in response.json()["items"]}
+    assert items == {"apple": False, "chicken": True}
 
 
-def test_allergy_removes_matching_items(client, auth_headers, upload_dir, fake_detection):
+def test_allergy_marks_matching_items_excluded(client, auth_headers, upload_dir, fake_detection):
     client.put("/users/me", json={"diet_preferences": {"allergies": ["carrot"]}}, headers=auth_headers)
 
     response = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
     assert response.status_code == 201
-    assert [item["label"] for item in response.json()["items"]] == ["apple"]
+    items = {item["label"]: item["excluded"] for item in response.json()["items"]}
+    assert items == {"apple": False, "carrot": True}
+
+
+def test_diet_change_applies_to_past_scans(client, auth_headers, upload_dir, fake_detection):
+    created = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
+    scan_id = created.json()["id"]
+    assert not any(item["excluded"] for item in created.json()["items"])
+
+    client.put("/users/me", json={"diet_preferences": {"allergies": ["apple"]}}, headers=auth_headers)
+
+    fetched = client.get(f"/scans/{scan_id}", headers=auth_headers).json()
+    items = {item["label"]: item["excluded"] for item in fetched["items"]}
+    assert items == {"apple": True, "carrot": False}
 
 
 def test_list_and_get_own_scans(client, auth_headers, upload_dir, fake_detection):

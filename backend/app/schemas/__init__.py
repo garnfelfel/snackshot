@@ -119,6 +119,8 @@ class ScanItemRead(BaseModel):
     box_y: int
     box_width: int
     box_height: int
+    # True when this food breaks the user's current diet or allergies (computed on each read).
+    excluded: bool = False
 
 
 class ScanRead(BaseModel):

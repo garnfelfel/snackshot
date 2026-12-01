@@ -12,7 +12,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models import Scan, ScanItem, User
-from app.schemas import ScanRead
+from app.schemas import ScanItemRead, ScanRead
 from app.services.detection_service import get_detection_service
 from app.services.recipe_service import passes_diet
 
@@ -32,6 +32,33 @@ def _image_extension(data: bytes) -> str | None:
             return ALLOWED_FORMATS.get(img.format)
     except (UnidentifiedImageError, OSError):
         return None
+
+
+def _to_read(scan: Scan, user: User) -> ScanRead:
+    """Build the response for a scan. Each item is marked excluded if it breaks the user's current diet.
+
+    The flag is computed on every read, so changing the diet also applies to past scans.
+    Excluded items are still stored and returned, so nothing is hidden silently.
+    """
+    diet = user.diet_preferences or {}
+    return ScanRead(
+        id=scan.id,
+        image_path=scan.image_path,
+        created_at=scan.created_at,
+        items=[
+            ScanItemRead(
+                id=item.id,
+                label=item.label,
+                confidence=item.confidence,
+                box_x=item.box_x,
+                box_y=item.box_y,
+                box_width=item.box_width,
+                box_height=item.box_height,
+                excluded=not passes_diet([item.label], diet),
+            )
+            for item in scan.items
+        ],
+    )
 
 
 @router.post("", response_model=ScanRead, status_code=status.HTTP_201_CREATED)
@@ -61,10 +88,6 @@ def create_scan(
         path.unlink(missing_ok=True)
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Food detection failed, please try again") from exc
 
-    # Leave out foods that break the user's diet or allergies (e.g. meat for vegetarians).
-    diet = user.diet_preferences or {}
-    allowed_items = [item for item in detection.items if passes_diet([item.label], diet)]
-
     scan = Scan(user_id=user.id, image_path=f"/uploads/{filename}")
     scan.items = [
         ScanItem(
@@ -75,18 +98,18 @@ def create_scan(
             box_width=item.box_width,
             box_height=item.box_height,
         )
-        for item in allowed_items
+        for item in detection.items
     ]
     db.add(scan)
     db.commit()
     db.refresh(scan)
-    return scan
+    return _to_read(scan, user)
 
 
 @router.get("", response_model=list[ScanRead])
 def list_scans(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     query = select(Scan).where(Scan.user_id == user.id).order_by(Scan.created_at.desc())
-    return db.scalars(query).all()
+    return [_to_read(scan, user) for scan in db.scalars(query).all()]
 
 
 @router.get("/{scan_id}", response_model=ScanRead)
@@ -95,4 +118,4 @@ def get_scan(scan_id: int, user: User = Depends(get_current_user), db: Session =
     scan = db.scalar(select(Scan).where(Scan.id == scan_id, Scan.user_id == user.id))
     if scan is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan not found")
-    return scan
+    return _to_read(scan, user)

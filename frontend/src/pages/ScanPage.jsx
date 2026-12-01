@@ -6,7 +6,9 @@ import IngredientList from '../components/IngredientList'
 import Spinner from '../components/Spinner'
 import { photoUrl, uploadScan } from '../services/scanService'
 
-const labelsOf = (scan) => scan.items.map((item) => item.label)
+// Only foods that fit the user's diet go into the ingredient list.
+const labelsOf = (scan) => scan.items.filter((item) => !item.excluded).map((item) => item.label)
+const excludedLabelsOf = (scan) => scan.items.filter((item) => item.excluded).map((item) => item.label)
 
 export default function ScanPage() {
   const navigate = useNavigate()
@@ -88,6 +90,12 @@ export default function ScanPage() {
           <DetectionViewer src={photoUrl(scan.image_path)} items={scan.items} />
           {scan.items.length === 0 && (
             <p>No food found in this photo. You can still add ingredients by hand.</p>
+          )}
+          {excludedLabelsOf(scan).length > 0 && (
+            <p>
+              Left out because of your diet or allergies (shown with a dashed box):{' '}
+              {excludedLabelsOf(scan).join(', ')}
+            </p>
           )}
 
           <h3>Ingredients</h3>
