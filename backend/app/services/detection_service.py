@@ -25,6 +25,7 @@ FOOD_SYNONYMS = {
     "tomatoes": "tomato",
     "salmon fillet": "salmon",
     "chicken breast": "chicken",
+    "chicken meat": "chicken",
     "carrots": "carrot",
     "mushrooms": "mushroom",
     "onions": "onion",
