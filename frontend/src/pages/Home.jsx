@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import client from '../api/client'
 import InteractiveTitle from '../components/InteractiveTitle'
 
 const SUGGESTIONS = ['egg', 'tomato', 'cheese', 'onion', 'chicken', 'rice']
@@ -25,20 +24,11 @@ const STEPS = [
 
 export default function Home() {
   const navigate = useNavigate()
-  const [apiStatus, setApiStatus] = useState('checking...')
   const [ingredients, setIngredients] = useState([])
   const [draft, setDraft] = useState('')
   const [photos, setPhotos] = useState([])
   const [photoIndex, setPhotoIndex] = useState(0)
   const [wordIndex, setWordIndex] = useState(0)
-
-  // Quick check that the frontend can reach the backend.
-  useEffect(() => {
-    client
-      .get('/health')
-      .then((res) => setApiStatus(res.data.status))
-      .catch(() => setApiStatus('unreachable, is the backend running?'))
-  }, [])
 
   // Background photos: public recipe photos from TheMealDB. No login needed.
   useEffect(() => {
@@ -217,7 +207,6 @@ export default function Home() {
           </ol>
         </section>
 
-        <p style={{ fontSize: '0.9rem', color: 'var(--color-muted)' }}>Backend: {apiStatus}</p>
       </main>
     </>
   )
