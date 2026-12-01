@@ -84,13 +84,13 @@ nav a:first-child {
 }
 
 /* ---------- Buttons: warm gradient for the main action ---------- */
-button:not(.secondary):not(.heart-btn):not(.ingredient-chip):not(.history-item),
+button:not(.secondary):not(.heart-btn):not(.ingredient-chip):not(.allergy-chip):not(.history-item),
 .button:not(.secondary) {
   background: linear-gradient(135deg, var(--color-primary), #f0643c);
   box-shadow: 0 6px 16px rgba(214, 40, 57, 0.25);
 }
 
-button:not(.secondary):not(.heart-btn):not(.ingredient-chip):not(.history-item):hover:not(:disabled),
+button:not(.secondary):not(.heart-btn):not(.ingredient-chip):not(.allergy-chip):not(.history-item):hover:not(:disabled),
 .button:not(.secondary):hover {
   background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
 }
