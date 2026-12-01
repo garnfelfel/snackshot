@@ -1,0 +1,269 @@
+/* Community pages: feed, people, posting a recipe, and the inbox. Uses the theme variables. */
+
+.community-panel {
+  padding: 18px;
+  margin-bottom: 14px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.community-panel h2 {
+  margin-top: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.small {
+  font-size: 0.8rem;
+  display: block;
+}
+
+.section-title {
+  margin: 18px 0 8px;
+  font-size: 1.1rem;
+  color: var(--color-accent-dark);
+}
+
+/* ---------- People search ---------- */
+.person-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-bg);
+}
+
+.person-row button {
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.person-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.mini-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: #fff;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.mini-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Recipe cards ---------- */
+.recipe-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 600px) {
+  .recipe-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.recipe-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-3px);
+}
+
+.recipe-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.recipe-card p {
+  margin: 4px 0 0;
+}
+
+.recipe-card-image {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #f1edf6;
+}
+
+.recipe-card-image.placeholder,
+.inbox-thumb.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+
+.recipe-card-body {
+  min-width: 0;
+}
+
+.recipe-hero-image {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.recipe-lead {
+  font-size: 1.05rem;
+}
+
+.ingredient-check {
+  padding-left: 18px;
+}
+
+/* ---------- Posting a recipe ---------- */
+.new-recipe label {
+  display: block;
+}
+
+.ingredient-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ingredient-row input {
+  margin: 0;
+}
+
+.ingredient-row button {
+  margin: 0;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  font: inherit;
+  resize: vertical;
+}
+
+/* ---------- Sharing ---------- */
+.share-box {
+  margin-top: 18px;
+  padding: 16px;
+  background: #f3e8ff;
+  border-radius: 20px;
+}
+
+.share-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--color-accent-dark);
+}
+
+.share-box .add-row input {
+  background: var(--color-card);
+}
+
+/* ---------- Inbox ---------- */
+.inbox-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.inbox-item {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.inbox-item.unseen {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15), var(--shadow);
+}
+
+.inbox-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.inbox-thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f1edf6;
+}
+
+.new-badge {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Links inside a page banner sit on the colored gradient, so they need to be white. */
+.page-banner a {
+  color: #fff;
+  font-weight: 600;
+}

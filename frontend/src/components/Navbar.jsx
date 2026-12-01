@@ -22,6 +22,8 @@ export default function Navbar() {
           <NavLink to="/history">History</NavLink>
           <NavLink to="/recipes">Recipes</NavLink>
           <NavLink to="/favorites">Favorites</NavLink>
+          <NavLink to="/community">Community</NavLink>
+          <NavLink to="/inbox">Inbox</NavLink>
           <NavLink to="/profile">{user?.username ?? 'Profile'}</NavLink>
           <button type="button" onClick={handleLogout}>
             Log out

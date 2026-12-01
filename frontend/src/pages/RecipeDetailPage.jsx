@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Spinner from '../components/Spinner'
 import { addFavorite, getFavorites, removeFavorite } from '../services/favoriteService'
 import { getRecipe } from '../services/recipeService'
+import ShareRecipe from '../components/ShareRecipe'
 
 export default function RecipeDetailPage() {
   const { id } = useParams()
@@ -109,6 +110,8 @@ export default function RecipeDetailPage() {
 
       <h2>Instructions</h2>
       <p style={{ whiteSpace: 'pre-line' }}>{recipe.instructions}</p>
+
+      <ShareRecipe source="mealdb" recipeRef={recipe.id} title={recipe.title} image={recipe.image} />
 
       {recipe.source_url && (
         <p>

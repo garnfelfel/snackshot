@@ -13,6 +13,11 @@ import RecipesPage from './pages/RecipesPage'
 import RegisterPage from './pages/RegisterPage'
 import ScanPage from './pages/ScanPage'
 import FoodField from './components/FoodField'
+import CommunityPage from './pages/CommunityPage'
+import NewRecipePage from './pages/NewRecipePage'
+import UserRecipePage from './pages/UserRecipePage'
+import PersonPage from './pages/PersonPage'
+import InboxPage from './pages/InboxPage'
 
 // Private pages are wrapped in ProtectedRoute. Placeholders are replaced as pages are built.
 export default function App() {
@@ -71,6 +76,47 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/community"
+            element={
+              <ProtectedRoute>
+                <CommunityPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/community/new"
+            element={
+              <ProtectedRoute>
+                <NewRecipePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/community/recipes/:id"
+            element={
+              <ProtectedRoute>
+                <UserRecipePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/people/:id"
+            element={
+              <ProtectedRoute>
+                <PersonPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inbox"
+            element={
+              <ProtectedRoute>
+                <InboxPage />
               </ProtectedRoute>
             }
           />
