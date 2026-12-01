@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Float, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -29,9 +29,9 @@ class ScanItem(Base):
     scan_id: Mapped[int] = mapped_column(ForeignKey("scans.id"), index=True)
     label: Mapped[str] = mapped_column(String(100))
     confidence: Mapped[float] = mapped_column(Float)
-    box_x: Mapped[float] = mapped_column(Float)
-    box_y: Mapped[float] = mapped_column(Float)
-    box_width: Mapped[float] = mapped_column(Float)
-    box_height: Mapped[float] = mapped_column(Float)
+    box_x: Mapped[int] = mapped_column(Integer)
+    box_y: Mapped[int] = mapped_column(Integer)
+    box_width: Mapped[int] = mapped_column(Integer)
+    box_height: Mapped[int] = mapped_column(Integer)
 
     scan: Mapped["Scan"] = relationship(back_populates="items")
