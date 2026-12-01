@@ -87,6 +87,30 @@ def test_detection_failure_returns_502_and_keeps_no_photo(client, auth_headers, 
     assert list(upload_dir.iterdir()) == []
 
 
+def test_vegetarian_user_does_not_get_meat_items(client, auth_headers, upload_dir, monkeypatch):
+    monkeypatch.setattr(
+        scans_router,
+        "get_detection_service",
+        lambda: FakeDetection(items=[
+            DetectedItem(label="apple", confidence=0.9, box_x=1, box_y=1, box_width=10, box_height=10),
+            DetectedItem(label="chicken", confidence=0.8, box_x=2, box_y=2, box_width=10, box_height=10),
+        ]),
+    )
+    client.put("/users/me", json={"diet_preferences": {"vegetarian": True}}, headers=auth_headers)
+
+    response = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
+    assert response.status_code == 201
+    assert [item["label"] for item in response.json()["items"]] == ["apple"]
+
+
+def test_allergy_removes_matching_items(client, auth_headers, upload_dir, fake_detection):
+    client.put("/users/me", json={"diet_preferences": {"allergies": ["carrot"]}}, headers=auth_headers)
+
+    response = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
+    assert response.status_code == 201
+    assert [item["label"] for item in response.json()["items"]] == ["apple"]
+
+
 def test_list_and_get_own_scans(client, auth_headers, upload_dir, fake_detection):
     created = client.post("/scans", files={"file": ("fridge.png", _png_bytes(), "image/png")}, headers=auth_headers)
     scan_id = created.json()["id"]

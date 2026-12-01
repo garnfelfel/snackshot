@@ -14,6 +14,7 @@ from app.core.deps import get_current_user
 from app.models import Scan, ScanItem, User
 from app.schemas import ScanRead
 from app.services.detection_service import get_detection_service
+from app.services.recipe_service import passes_diet
 
 # Every route here needs a logged-in user. Users only ever see their own scans.
 router = APIRouter(prefix="/scans", tags=["scans"])
@@ -60,6 +61,10 @@ def create_scan(
         path.unlink(missing_ok=True)
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Food detection failed, please try again") from exc
 
+    # Leave out foods that break the user's diet or allergies (e.g. meat for vegetarians).
+    diet = user.diet_preferences or {}
+    allowed_items = [item for item in detection.items if passes_diet([item.label], diet)]
+
     scan = Scan(user_id=user.id, image_path=f"/uploads/{filename}")
     scan.items = [
         ScanItem(
@@ -70,7 +75,7 @@ def create_scan(
             box_width=item.box_width,
             box_height=item.box_height,
         )
-        for item in detection.items
+        for item in allowed_items
     ]
     db.add(scan)
     db.commit()
