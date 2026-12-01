@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Spinner from '../components/Spinner'
 import { getScans, photoUrl } from '../services/scanService'
+import '../styles/scan.css'
 
 // The backend sends times without a timezone (they are UTC), so add "Z" before showing them.
 function formatDate(value) {
@@ -28,42 +29,66 @@ export default function HistoryPage() {
     }
   }, [])
 
-  if (error) return <main><p role="alert">{error}</p></main>
-  if (!scans) return <main><Spinner label="Loading your scans..." /></main>
+  const banner = (
+    <header className="page-banner">
+      <h1>Your scans</h1>
+      <p>Every fridge you have snapped, ready to cook from again.</p>
+    </header>
+  )
+
+  if (error)
+    return (
+      <main>
+        {banner}
+        <p role="alert">{error}</p>
+      </main>
+    )
+  if (!scans)
+    return (
+      <main>
+        {banner}
+        <Spinner label="Loading your scans..." />
+      </main>
+    )
 
   return (
     <main>
-      <h1>Your scans</h1>
+      {banner}
 
       {scans.length === 0 ? (
-        <p>
+        <p className="empty-state">
           No scans yet. <Link to="/scan">Take your first photo</Link>.
         </p>
       ) : (
-        <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '1rem' }}>
-          {scans.map((scan) => (
-            <li key={scan.id}>
-              <button
-                type="button"
-                className="card"
-                onClick={() => navigate('/scan', { state: { scan } })}
-                style={{ display: 'flex', gap: '1rem', alignItems: 'center', width: '100%', textAlign: 'left' }}
-              >
-                <img
-                  src={photoUrl(scan.image_path)}
-                  alt=""
-                  style={{ width: 96, height: 72, objectFit: 'cover', borderRadius: '6px', flexShrink: 0 }}
-                />
-                <span>
-                  <strong>{formatDate(scan.created_at)}</strong>
-                  <br />
-                  {scan.items.filter((item) => !item.excluded).length > 0
-                    ? scan.items.filter((item) => !item.excluded).map((item) => item.label).join(', ')
-                    : 'No food to use'}
-                </span>
-              </button>
-            </li>
-          ))}
+        <ul className="history-list">
+          {scans.map((scan) => {
+            const kept = scan.items.filter((item) => !item.excluded)
+            return (
+              <li key={scan.id}>
+                <button
+                  type="button"
+                  className="history-item"
+                  onClick={() => navigate('/scan', { state: { scan } })}
+                >
+                  <img src={photoUrl(scan.image_path)} alt="" className="history-thumb" />
+                  <span>
+                    <span className="history-date">{formatDate(scan.created_at)}</span>
+                    <span className="tag-list">
+                      {kept.length > 0 ? (
+                        kept.map((item) => (
+                          <span key={item.id} className="tag">
+                            {item.label}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="tag tag-muted">No food to use</span>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
     </main>

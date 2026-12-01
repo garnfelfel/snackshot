@@ -5,6 +5,7 @@ import DetectionViewer from '../components/DetectionViewer'
 import IngredientList from '../components/IngredientList'
 import Spinner from '../components/Spinner'
 import { photoUrl, uploadScan } from '../services/scanService'
+import '../styles/scan.css'
 
 // Only foods that fit the user's diet go into the ingredient list.
 const labelsOf = (scan) => scan.items.filter((item) => !item.excluded).map((item) => item.label)
@@ -58,14 +59,12 @@ export default function ScanPage() {
 
   return (
     <main>
-      <h1>Scan your fridge</h1>
+      <header className="page-banner">
+        <h1>Scan your fridge</h1>
+        <p>Snap a photo, check what was found, then find a dinner.</p>
+      </header>
 
-      {!photo && !scan && (
-        <>
-          <p>Open the camera, take a photo of your fridge, then analyze it.</p>
-          <CameraCapture onPhoto={setPhoto} />
-        </>
-      )}
+      {!photo && !scan && <CameraCapture onPhoto={setPhoto} />}
 
       {photo && !scan && (
         <section className="card fade-up">
@@ -86,27 +85,30 @@ export default function ScanPage() {
 
       {scan && (
         <section className="card fade-up" aria-label="Scan result">
-          <h2>Scan #{scan.id}</h2>
+          <div className="scan-result-title">
+            <h2>Scan #{scan.id}</h2>
+            <button type="button" className="secondary" onClick={startOver}>
+              New scan
+            </button>
+          </div>
+
           <DetectionViewer src={photoUrl(scan.image_path)} items={scan.items} />
+
           {scan.items.length === 0 && (
-            <p>No food found in this photo. You can still add ingredients by hand.</p>
+            <p className="empty-state">No food found in this photo. You can still add ingredients by hand.</p>
           )}
           {excludedLabelsOf(scan).length > 0 && (
-            <p>
-              Left out because of your diet or allergies (shown with a dashed box):{' '}
-              {excludedLabelsOf(scan).join(', ')}
+            <p className="excluded-note">
+              Left out because of your diet or allergies (dashed boxes): {excludedLabelsOf(scan).join(', ')}
             </p>
           )}
 
-          <h3>Ingredients</h3>
+          <h3 className="section-title">Your ingredients</h3>
           <IngredientList ingredients={ingredients} onChange={setIngredients} />
 
           <div className="chips">
             <button type="button" onClick={findRecipes} disabled={ingredients.length === 0}>
               Find recipes
-            </button>
-            <button type="button" className="secondary" onClick={startOver}>
-              New scan
             </button>
           </div>
         </section>

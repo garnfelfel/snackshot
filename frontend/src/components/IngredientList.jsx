@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import '../styles/scan.css'
 
 // The ingredients the user will search recipes with: remove a chip, or type one to add it.
 export default function IngredientList({ ingredients, onChange }) {
@@ -18,21 +19,29 @@ export default function IngredientList({ ingredients, onChange }) {
   return (
     <div>
       {ingredients.length > 0 ? (
-        <ul className="chips" style={{ padding: 0 }} aria-label="Ingredients">
+        <ul className="ingredient-list" aria-label="Ingredients">
           {ingredients.map((name) => (
             <li key={name}>
-              <button type="button" onClick={() => remove(name)} aria-label={`Remove ${name}`}>
-                {name} ×
+              <button
+                type="button"
+                className="ingredient-chip"
+                onClick={() => remove(name)}
+                aria-label={`Remove ${name}`}
+              >
+                {name}
+                <span className="ingredient-chip-remove" aria-hidden="true">
+                  ×
+                </span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No ingredients yet. Add one below.</p>
+        <p className="empty-state">No ingredients yet. Add one below.</p>
       )}
 
       <form
-        className="chips"
+        className="add-ingredient"
         onSubmit={(event) => {
           event.preventDefault()
           add()
