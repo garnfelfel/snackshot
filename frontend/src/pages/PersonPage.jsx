@@ -5,6 +5,7 @@ import { photoUrl } from '../services/scanService'
 import { followPerson, getPerson, getPersonRecipes, unfollowPerson } from '../services/socialService'
 import { RecipeCard } from './CommunityPage'
 import '../styles/community.css'
+import '../styles/social.css'
 
 export default function PersonPage() {
   const { id } = useParams()
@@ -73,7 +74,7 @@ export default function PersonPage() {
             {person.recipe_count} recipes · {person.follower_count} followers · {person.following_count} following
           </p>
           {!person.is_me && (
-            <button type="button" className={person.is_following ? 'secondary' : ''} onClick={toggleFollow} disabled={busy}>
+            <button type="button" className={`follow-pill ${person.is_following ? 'following' : ''}`} onClick={toggleFollow} disabled={busy}>
               {person.is_following ? 'Following' : 'Follow'}
             </button>
           )}
@@ -84,7 +85,7 @@ export default function PersonPage() {
       {recipes.length === 0 ? (
         <p className="empty-state">No recipes posted yet.</p>
       ) : (
-        <ul className="recipe-grid">
+        <ul className="feed-grid">
           {recipes.map((recipe) => (
             <li key={recipe.id}>
               <RecipeCard recipe={recipe} />
