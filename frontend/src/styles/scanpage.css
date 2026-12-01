@@ -1,0 +1,211 @@
+/* Scan page look: the same hero, cards and gradients as the community pages. */
+
+.scan-page {
+  position: relative;
+  z-index: 1;
+}
+
+.scan-hero {
+  margin-bottom: 22px;
+}
+
+/* ---------- Camera / upload card ---------- */
+.scan-stage-card {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 28px 20px;
+  margin-bottom: 18px;
+  background: var(--color-card);
+  border: 2px dashed #d8c9ea;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.scan-emoji {
+  display: block;
+  font-size: 3.2rem;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.scan-hint {
+  color: var(--color-muted);
+  margin: 0 auto 16px;
+  max-width: 380px;
+}
+
+/* The camera component: make its buttons friendly and centred. */
+.camera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.camera > button,
+.camera .button {
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+}
+
+.camera p {
+  margin: 4px 0 0;
+}
+
+.camera .button.secondary {
+  font-size: 0.95rem;
+  padding: 9px 18px;
+}
+
+.camera-view {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 24px;
+  box-shadow: 0 14px 30px rgba(43, 36, 51, 0.2);
+}
+
+/* ---------- Preview with scanning animation ---------- */
+.scan-preview-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  margin-bottom: 14px;
+}
+
+.scan-preview {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  top: 0;
+  background: linear-gradient(90deg, transparent, #ffe08a, #fff, #ffe08a, transparent);
+  box-shadow: 0 0 18px #ffe08a;
+  animation: scan-sweep 1.6s ease-in-out infinite;
+}
+
+.scanning .scan-preview-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.12), rgba(214, 40, 57, 0.12));
+  pointer-events: none;
+}
+
+@keyframes scan-sweep {
+  0% {
+    top: 0;
+  }
+  50% {
+    top: calc(100% - 4px);
+  }
+  100% {
+    top: 0;
+  }
+}
+
+/* ---------- Actions ---------- */
+.scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.scan-actions button {
+  margin: 0;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  padding: 12px;
+  margin-top: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(43, 36, 51, 0.14);
+}
+
+.scan-error {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff1f2;
+  color: var(--color-danger);
+}
+
+/* ---------- Result card ---------- */
+.scan-result-card {
+  padding: 20px;
+  margin-bottom: 18px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.scan-result-card .detection-viewer {
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+}
+
+.scan-result-card .detection-viewer img {
+  width: 100%;
+  max-width: none;
+}
+
+.scan-result-card .section-title {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-size: 1.15rem;
+  margin: 20px 0 8px;
+}
+
+.scan-result-title h2 {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  margin: 0;
+}
+
+.scan-result-card .excluded-note {
+  border-radius: 14px;
+}
+
+.scan-result-card .ingredient-list {
+  margin-top: 4px;
+}
+
+/* "Choose a photo instead": a quiet white pill, and the native file input stays hidden. */
+.camera label.button {
+  display: inline-block;
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.camera label.button input[type='file'] {
+  display: none;
+}

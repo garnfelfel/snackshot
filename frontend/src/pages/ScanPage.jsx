@@ -6,6 +6,9 @@ import IngredientList from '../components/IngredientList'
 import Spinner from '../components/Spinner'
 import { photoUrl, uploadScan } from '../services/scanService'
 import '../styles/scan.css'
+import '../styles/community.css'
+import '../styles/social.css'
+import '../styles/scanpage.css'
 
 // Only foods that fit the user's diet go into the ingredient list.
 const labelsOf = (scan) => scan.items.filter((item) => !item.excluded).map((item) => item.label)
@@ -58,20 +61,30 @@ export default function ScanPage() {
   }
 
   return (
-    <main>
-      <header className="page-banner">
+    <main className="scan-page">
+      <header className="community-hero scan-hero">
+        <span className="hero-foods" aria-hidden="true">📸🥕🍅</span>
         <h1>Scan your fridge</h1>
         <p>Snap a photo, check what was found, then find a dinner.</p>
       </header>
 
-      {!photo && !scan && <CameraCapture onPhoto={setPhoto} />}
+      {!photo && !scan && (
+        <div className="scan-stage-card">
+          <span className="scan-emoji" aria-hidden="true">🧊</span>
+          <p className="scan-hint">Point your camera at the shelves. The brighter the light, the better the result.</p>
+          <CameraCapture onPhoto={setPhoto} />
+        </div>
+      )}
 
       {photo && !scan && (
-        <section className="card fade-up">
-          <img src={previewUrl} alt="Your fridge photo" className="scan-preview" />
-          <div className="chips">
+        <section className={`scan-stage-card scan-preview-card ${uploading ? 'scanning' : ''}`}>
+          <div className="scan-preview-frame">
+            <img src={previewUrl} alt="Your fridge photo" className="scan-preview" />
+            {uploading && <span className="scan-line" aria-hidden="true" />}
+          </div>
+          <div className="scan-actions">
             <button type="button" onClick={analyze} disabled={uploading}>
-              {uploading ? 'Analyzing...' : 'Analyze photo'}
+              {uploading ? 'Looking inside…' : '🔍 Analyze photo'}
             </button>
             <button type="button" className="secondary" onClick={startOver} disabled={uploading}>
               Retake
@@ -81,10 +94,10 @@ export default function ScanPage() {
         </section>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="scan-error">{error}</p>}
 
       {scan && (
-        <section className="card fade-up" aria-label="Scan result">
+        <section className="scan-result-card fade-up" aria-label="Scan result">
           <div className="scan-result-title">
             <h2>Scan #{scan.id}</h2>
             <button type="button" className="secondary" onClick={startOver}>
@@ -106,9 +119,9 @@ export default function ScanPage() {
           <h3 className="section-title">Your ingredients</h3>
           <IngredientList ingredients={ingredients} onChange={setIngredients} />
 
-          <div className="chips">
+          <div className="scan-actions sticky-actions">
             <button type="button" onClick={findRecipes} disabled={ingredients.length === 0}>
-              Find recipes
+              🍳 Find recipes with these
             </button>
           </div>
         </section>
