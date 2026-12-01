@@ -15,6 +15,8 @@ export default function RecipesPage() {
   const [popId, setPopId] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // Recipes the user turned down for this search. They never come back until the ingredients change.
+  const [rejectedIds, setRejectedIds] = useState([])
 
   // Load the user's favorites once, so each card can show its heart state.
   useEffect(() => {
@@ -34,6 +36,7 @@ export default function RecipesPage() {
     }
 
     let cancelled = false
+    setRejectedIds([])
     setLoading(true)
     setError('')
     searchRecipes(list)
@@ -57,6 +60,22 @@ export default function RecipesPage() {
   const handleSubmit = (event) => {
     event.preventDefault()
     setSearchParams({ ingredients: input.trim() })
+  }
+
+  // "Not these": turn down the shown recipes and load a new set without them.
+  const showOtherRecipes = async () => {
+    const list = ingredientsParam.split(',').map((item) => item.trim()).filter(Boolean)
+    const nowRejected = [...new Set([...rejectedIds, ...recipes.map((recipe) => recipe.id)])]
+    setRejectedIds(nowRejected)
+    setLoading(true)
+    setError('')
+    try {
+      setRecipes(await searchRecipes(list, nowRejected))
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not load recipes. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   // Toggle the heart on a card without opening the recipe.
@@ -98,7 +117,19 @@ export default function RecipesPage() {
       {error && <p role="alert">{error}</p>}
 
       {!loading && !error && ingredientsParam && recipes.length === 0 && (
-        <p>No recipes found with these ingredients. Try adding or changing some.</p>
+        <p>
+          {rejectedIds.length > 0
+            ? 'No other recipes match these ingredients. Try adding or changing some.'
+            : 'No recipes found with these ingredients. Try adding or changing some.'}
+        </p>
+      )}
+
+      {!loading && !error && recipes.length > 0 && (
+        <div className="chips">
+          <button type="button" className="secondary" onClick={showOtherRecipes}>
+            Not these? Show other recipes
+          </button>
+        </div>
       )}
 
       <ul className="card-list">

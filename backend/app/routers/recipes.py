@@ -12,11 +12,13 @@ router = APIRouter(prefix="/recipes", tags=["recipes"], dependencies=[Depends(ge
 @router.get("", response_model=list[RecipeSummary])
 async def search_recipes(
     ingredients: str = Query(..., description="Comma separated, e.g. egg,tomato,cheese"),
+    exclude: str = Query("", description="Comma separated recipe ids to leave out, e.g. 52772,53013"),
     user: User = Depends(get_current_user),
 ):
+    excluded = {recipe_id.strip() for recipe_id in exclude.split(",") if recipe_id.strip()}
     try:
         # Recipes that break the user's diet or allergies are left out.
-        return await recipe_service.find_recipes(ingredients.split(","), user.diet_preferences or {})
+        return await recipe_service.find_recipes(ingredients.split(","), user.diet_preferences or {}, excluded)
     except recipe_service.RecipeServiceError as error:
         raise HTTPException(status_code=503, detail=str(error))
 

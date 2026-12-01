@@ -90,7 +90,10 @@ def passes_diet(ingredient_names: list[str], diet: dict) -> bool:
     return True
 
 
-async def find_recipes(ingredients: list[str], diet: dict | None = None) -> list[dict]:
+async def find_recipes(
+    ingredients: list[str], diet: dict | None = None, exclude: set[str] | None = None
+) -> list[dict]:
+    """Recipes that use the ingredients. Recipe ids in `exclude` are never returned (used for "show other recipes")."""
     wanted = sorted({normalize(i) for i in ingredients if i.strip()})
     if not wanted:
         return []
@@ -106,7 +109,9 @@ async def find_recipes(ingredients: list[str], diet: dict | None = None) -> list
                 matches[meal["idMeal"]] = matches.get(meal["idMeal"], 0) + 1
 
         # 3. Fetch the details of the best candidates.
-        best_ids = sorted(matches, key=lambda meal_id: -matches[meal_id])[:TOP_N]
+        excluded = exclude or set()
+        ranked = sorted(matches, key=lambda meal_id: -matches[meal_id])
+        best_ids = [meal_id for meal_id in ranked if meal_id not in excluded][:TOP_N]
         details = await asyncio.gather(*(_get_json(client, "lookup.php", {"i": i}) for i in best_ids))
 
     recipes = []

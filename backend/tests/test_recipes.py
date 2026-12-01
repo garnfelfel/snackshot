@@ -89,3 +89,24 @@ def test_recipe_service_down(client, auth_headers, monkeypatch):
 
     monkeypatch.setattr(recipe_service, "_get_json", broken)
     assert client.get("/recipes?ingredients=egg", headers=auth_headers).status_code == 503
+
+
+# ---------- "Show other recipes": leave out recipes the user already saw ----------
+
+def test_exclude_removes_recipes_already_shown(client, auth_headers):
+    first = client.get("/recipes", params={"ingredients": "egg"}, headers=auth_headers).json()
+    assert [r["id"] for r in first] == ["1", "2"]
+
+    second = client.get("/recipes", params={"ingredients": "egg", "exclude": "1"}, headers=auth_headers).json()
+    assert [r["id"] for r in second] == ["2"]
+
+
+def test_exclude_everything_returns_empty_list(client, auth_headers):
+    response = client.get("/recipes", params={"ingredients": "egg", "exclude": "1,2"}, headers=auth_headers)
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_exclude_ignores_blank_entries(client, auth_headers):
+    response = client.get("/recipes", params={"ingredients": "egg", "exclude": " , 1 ,"}, headers=auth_headers)
+    assert [r["id"] for r in response.json()] == ["2"]
