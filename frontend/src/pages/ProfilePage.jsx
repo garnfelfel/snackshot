@@ -3,8 +3,22 @@ import { Link } from 'react-router-dom'
 import client from '../api/client'
 import Spinner from '../components/Spinner'
 import { useAuth } from '../context/AuthContext'
-import { getProfileStats } from '../services/profileService'
+import { photoUrl } from '../services/scanService'
+import { getProfileStats, removeAvatar, uploadAvatar } from '../services/profileService'
 import '../styles/profile.css'
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
+const AVATAR_TYPES = ['image/jpeg', 'image/png']
+
+// Every diet the app understands. Each one is a switch on the profile.
+const DIET_CHOICES = [
+  { key: 'vegetarian', label: 'Vegetarian', hint: 'no meat or fish' },
+  { key: 'vegan', label: 'Vegan', hint: 'no meat, fish, eggs, honey or dairy' },
+  { key: 'pescatarian', label: 'Pescatarian', hint: 'fish is fine, no other meat' },
+  { key: 'gluten_free', label: 'Gluten-free', hint: 'no wheat, bread, pasta or flour' },
+  { key: 'dairy_free', label: 'Dairy-free', hint: 'no milk, cheese, butter or cream' },
+  { key: 'halal', label: 'Halal', hint: 'no pork or alcohol' },
+]
 
 // Dates from the backend have no timezone (they are UTC), so add "Z" before showing them.
 function parseUtc(value) {
@@ -12,13 +26,9 @@ function parseUtc(value) {
   return new Date(hasZone ? value : `${value}Z`)
 }
 
-// One summary sentence for the diet, so the user sees what the app will hide.
-function describeDiet({ vegetarian, allergies }) {
-  const parts = []
-  if (vegetarian) parts.push('meat and fish')
-  parts.push(...allergies)
-  if (parts.length === 0) return 'No diet filter: every recipe is shown.'
-  return `Recipes and scans will hide: ${parts.join(', ')}.`
+// Keep only the diet flags the user has switched on, as a short list of names.
+function activeDietNames(diet) {
+  return DIET_CHOICES.filter((choice) => diet[choice.key]).map((choice) => choice.label)
 }
 
 function StatCard({ label, value, to }) {
@@ -30,26 +40,82 @@ function StatCard({ label, value, to }) {
   )
 }
 
-// The diet and username form. Tracks unsaved changes and only saves when something changed.
-function ProfileForm({ user, setUser }) {
-  const prefs = user.diet_preferences || {}
-  const savedDiet = {
-    vegetarian: Boolean(prefs.vegetarian),
-    allergies: (prefs.allergies || []).map((a) => a.toLowerCase()),
+// Profile photo with change and remove buttons.
+function AvatarEditor({ user, setUser }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleFile = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = '' // allow choosing the same file again
+    if (!file) return
+    if (!AVATAR_TYPES.includes(file.type)) {
+      setError('Please choose a JPG or PNG photo.')
+      return
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setError('The photo is larger than 5 MB.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      setUser(await uploadAvatar(file))
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not upload the photo. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
+  const remove = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      setUser(await removeAvatar())
+    } catch {
+      setError('Could not remove the photo. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="avatar-editor">
+      <div className="avatar-actions">
+        <label className="button secondary avatar-button">
+          {busy ? 'Working...' : 'Change photo'}
+          <input type="file" accept="image/jpeg,image/png" hidden onChange={handleFile} disabled={busy} />
+        </label>
+        {user.avatar_path && (
+          <button type="button" className="secondary" onClick={remove} disabled={busy}>
+            Remove
+          </button>
+        )}
+      </div>
+      {error && <p role="alert" className="avatar-error">{error}</p>}
+    </div>
+  )
+}
+
+// The account and diet form. Tracks unsaved changes and only saves when something changed.
+function ProfileForm({ user, setUser }) {
+  const prefs = user.diet_preferences || {}
+  const savedDiet = Object.fromEntries(DIET_CHOICES.map((choice) => [choice.key, Boolean(prefs[choice.key])]))
+  const savedAllergies = (prefs.allergies || []).map((a) => a.toLowerCase())
+
   const [username, setUsername] = useState(user.username)
-  const [vegetarian, setVegetarian] = useState(savedDiet.vegetarian)
-  const [allergies, setAllergies] = useState(savedDiet.allergies)
+  const [diet, setDiet] = useState(savedDiet)
+  const [allergies, setAllergies] = useState(savedAllergies)
   const [allergyDraft, setAllergyDraft] = useState('')
-  const [baseline, setBaseline] = useState({ username: user.username, ...savedDiet })
+  const [baseline, setBaseline] = useState({ username: user.username, diet: savedDiet, allergies: savedAllergies })
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   const dirty =
     username.trim() !== baseline.username ||
-    vegetarian !== baseline.vegetarian ||
+    JSON.stringify(diet) !== JSON.stringify(baseline.diet) ||
     allergies.join(',') !== baseline.allergies.join(',')
 
   const addAllergy = () => {
@@ -64,11 +130,13 @@ function ProfileForm({ user, setUser }) {
     setSaving(true)
     setMessage('')
     setError('')
-    const diet = { vegetarian, allergies }
     try {
-      const res = await client.put('/users/me', { username: username.trim(), diet_preferences: diet })
+      const res = await client.put('/users/me', {
+        username: username.trim(),
+        diet_preferences: { ...diet, allergies },
+      })
       setUser(res.data)
-      setBaseline({ username: res.data.username, vegetarian, allergies })
+      setBaseline({ username: res.data.username, diet, allergies })
       setMessage('Profile saved.')
     } catch (err) {
       const detail = err.response?.data?.detail
@@ -77,6 +145,8 @@ function ProfileForm({ user, setUser }) {
       setSaving(false)
     }
   }
+
+  const activeNames = activeDietNames(diet)
 
   return (
     <form onSubmit={handleSubmit} className="profile-form">
@@ -98,19 +168,24 @@ function ProfileForm({ user, setUser }) {
 
       <section className="profile-panel">
         <h2>Your diet</h2>
+        <p className="muted">Switch on everything that applies. Recipes and scans follow all of them.</p>
 
-        <label className="switch-row">
-          <span>
-            <strong>Vegetarian</strong>
-            <span className="muted"> hide meat and fish</span>
-          </span>
-          <input
-            type="checkbox"
-            className="switch"
-            checked={vegetarian}
-            onChange={(e) => setVegetarian(e.target.checked)}
-          />
-        </label>
+        <div className="diet-grid">
+          {DIET_CHOICES.map((choice) => (
+            <label key={choice.key} className="switch-row">
+              <span>
+                <strong>{choice.label}</strong>
+                <span className="muted"> {choice.hint}</span>
+              </span>
+              <input
+                type="checkbox"
+                className="switch"
+                checked={diet[choice.key]}
+                onChange={(e) => setDiet({ ...diet, [choice.key]: e.target.checked })}
+              />
+            </label>
+          ))}
+        </div>
 
         <h3 className="section-title">Allergies and foods to avoid</h3>
         {allergies.length > 0 ? (
@@ -151,7 +226,10 @@ function ProfileForm({ user, setUser }) {
           </button>
         </div>
 
-        <p className="diet-summary">{describeDiet({ vegetarian, allergies })}</p>
+        <p className="diet-summary">
+          {activeNames.length > 0 ? `Active: ${activeNames.join(', ')}.` : 'No diet selected: every recipe is shown.'}
+          {allergies.length > 0 && ` Avoiding: ${allergies.join(', ')}.`}
+        </p>
       </section>
 
       {message && <p role="status">{message}</p>}
@@ -190,7 +268,7 @@ export default function ProfilePage() {
     <main>
       <header className="profile-hero">
         <div className="avatar" aria-hidden="true">
-          {initial}
+          {user.avatar_path ? <img src={photoUrl(user.avatar_path)} alt="" /> : initial}
         </div>
         <div>
           <h1>{user.username}</h1>
@@ -198,6 +276,7 @@ export default function ProfilePage() {
             {user.email}
             {memberSince && <> · Member since {memberSince}</>}
           </p>
+          <AvatarEditor user={user} setUser={setUser} />
         </div>
       </header>
 

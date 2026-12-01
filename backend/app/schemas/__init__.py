@@ -30,6 +30,7 @@ class UserRead(BaseModel):
     email: EmailStr
     username: str
     diet_preferences: dict
+    avatar_path: str | None = None
     created_at: datetime
 
 

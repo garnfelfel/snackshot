@@ -21,3 +21,22 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def add_missing_columns() -> None:
+    """Add columns that were introduced after a database was first created.
+
+    create_all() only creates new tables, so an existing SQLite database needs the new
+    columns added by hand. Each entry is (table, column, SQL type).
+    """
+    from sqlalchemy import inspect, text
+
+    new_columns = [("users", "avatar_path", "VARCHAR(255)")]
+    inspector = inspect(engine)
+    with engine.begin() as connection:
+        for table, column, sql_type in new_columns:
+            if table not in inspector.get_table_names():
+                continue
+            existing = {col["name"] for col in inspector.get_columns(table)}
+            if column not in existing:
+                connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))

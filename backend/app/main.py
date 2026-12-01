@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers the tables on Base)
 from app.core.config import settings
-from app.core.database import Base, engine
+from app.core.database import Base, add_missing_columns, engine
 from app.routers import auth, favorites, recipes, scans, users
 
 # StaticFiles needs the folder to exist when the app starts.
@@ -20,6 +20,7 @@ Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
 async def lifespan(app: FastAPI):
     # Create the tables if they don't exist yet.
     Base.metadata.create_all(bind=engine)
+    add_missing_columns()
     yield
 
 

@@ -75,17 +75,71 @@ def _mentions(name: str, words: list[str]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(w)}(?:es|s)?(?!\w)", lowered) for w in words)
 
 
+# Land animals only (fish is handled separately, so pescatarians can keep it).
+FISH_WORDS = [
+    "fish", "salmon", "tuna", "cod", "anchovy", "anchovies", "prawn", "shrimp", "crab",
+    "lobster", "mussel", "squid", "sardine", "trout", "haddock", "mackerel",
+]
+LAND_MEAT_WORDS = [
+    "chicken", "beef", "pork", "lamb", "mutton", "veal", "turkey", "duck", "bacon", "ham",
+    "sausage", "salami", "pepperoni", "meat", "gelatin", "prosciutto", "lard",
+]
+GLUTEN_WORDS = [
+    "flour", "bread", "pasta", "wheat", "barley", "rye", "couscous", "noodle", "spaghetti",
+    "breadcrumb", "soy sauce", "seitan",
+]
+# Alcohol and pork, for halal.
+HALAL_BLOCKED_WORDS = [
+    "pork", "bacon", "ham", "sausage", "pepperoni", "salami", "prosciutto", "lard",
+    "wine", "beer", "rum", "whisky", "whiskey", "vodka", "brandy", "sherry", "liqueur",
+]
+# Plant ingredients that often carry "milk" or "butter" in their name: "coconut milk", "peanut butter".
+PLANT_MILK_BASES = ["coconut", "almond", "oat", "soy", "soya", "rice", "cashew", "hazelnut", "peanut", "cocoa"]
+
+DIET_OPTIONS = ["vegetarian", "vegan", "pescatarian", "gluten_free", "dairy_free", "halal"]
+
+
+def _is_dairy(name: str) -> bool:
+    if _mentions(name, ["cheese", "cream", "yogurt", "yoghurt", "whey"]):
+        return True
+    # "milk" and "butter" also appear in plant products: "coconut milk", "peanut butter".
+    if _mentions(name, ["milk", "butter"]):
+        return not _mentions(name, PLANT_MILK_BASES)
+    return False
+
+
+def _is_animal_product(name: str) -> bool:
+    return _is_dairy(name) or _mentions(name, ["egg", "honey"])
+
+
 def passes_diet(ingredient_names: list[str], diet: dict) -> bool:
     """Return False if the recipe breaks the user's diet or allergies.
 
-    diet looks like {"vegetarian": true, "allergies": ["peanut"]}.
+    diet looks like {"vegetarian": true, "vegan": false, ..., "allergies": ["peanut"]}.
+    Any combination of the DIET_OPTIONS flags can be on at the same time.
     """
     allergies = [a.strip() for a in diet.get("allergies") or [] if a and a.strip()]
-    vegetarian = bool(diet.get("vegetarian"))
+    vegan = bool(diet.get("vegan"))
+    vegetarian = bool(diet.get("vegetarian")) or vegan
+    pescatarian = bool(diet.get("pescatarian")) and not vegetarian
+    dairy_free = bool(diet.get("dairy_free")) or vegan
+    gluten_free = bool(diet.get("gluten_free"))
+    halal = bool(diet.get("halal"))
+
     for name in ingredient_names:
         if allergies and _mentions(name, allergies):
             return False
-        if vegetarian and _mentions(name, MEAT_WORDS):
+        if vegetarian and _mentions(name, FISH_WORDS + LAND_MEAT_WORDS):
+            return False
+        if pescatarian and _mentions(name, LAND_MEAT_WORDS):
+            return False
+        if vegan and _is_animal_product(name):
+            return False
+        if dairy_free and _is_dairy(name):
+            return False
+        if gluten_free and _mentions(name, GLUTEN_WORDS):
+            return False
+        if halal and _mentions(name, HALAL_BLOCKED_WORDS):
             return False
     return True
 
