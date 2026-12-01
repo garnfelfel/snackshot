@@ -1,0 +1,44 @@
+# Render Blueprint: the API, the React site and a PostgreSQL database.
+# In Render: New > Blueprint, pick this repository, then fill in the secrets it asks for.
+services:
+  - type: web
+    name: snackshot-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: snackshot-db
+          property: connectionString
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+        # The address of the snackshot-web site, e.g. https://snackshot-web.onrender.com
+
+  - type: web
+    name: snackshot-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Let React Router handle every page address.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+        # The address of the snackshot-api service, e.g. https://snackshot-api.onrender.com
+
+databases:
+  - name: snackshot-db
+    plan: free
